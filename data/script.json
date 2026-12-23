@@ -1,0 +1,268 @@
+{
+  "script_version": "v001",
+  "proposal_status": "pending_user_approval",
+  "assumed_topic": "direction_A",
+  "target_duration_sec": 90,
+  "target_duration_status": "proposed",
+  "estimated_total_speech_sec": 84.59,
+  "estimated_total_duration_sec": 89.19,
+  "fps": 30,
+  "planning_speech_rate_chars_per_sec": 3.7,
+  "notes": "90 秒为创作预算，D2 尚未确认；实际 TTS 时长待 M3 授权后测量。方向 A 也尚未获用户最终确认。",
+  "lines": [
+    {
+      "line_id": "L01",
+      "section_id": "hook",
+      "order": 1,
+      "display_text": "全钒液流电池：电解液存于两个储罐",
+      "tts_text": "全钒液流电池，把电存进两个钒溶液罐。",
+      "subtitle_text": "全钒液流电池：两个钒溶液罐",
+      "evidence_ids": [
+        "E-001"
+      ],
+      "purpose": "开场：建立储能场景",
+      "factual": true,
+      "visual_intent": "两个储罐与电堆全景，液面缓慢流动，镜头从罐体推向电堆",
+      "pronunciation_notes": [],
+      "char_count": 16,
+      "est_seconds": 4.32,
+      "status": "draft"
+    },
+    {
+      "line_id": "L02",
+      "section_id": "hook",
+      "order": 2,
+      "display_text": "正极 VO₂⁺/VO²⁺ · 负极 V³⁺/V²⁺",
+      "tts_text": "同一种钒改变氧化态，就能完成充放电。",
+      "subtitle_text": "同一种钒改变氧化态 → 充放电",
+      "evidence_ids": [
+        "E-002"
+      ],
+      "purpose": "解释氧化态与充放电",
+      "factual": true,
+      "visual_intent": "钒价态环持续存在，正负极颜色随充放电缓慢变化",
+      "pronunciation_notes": [
+        "VO₂⁺ 为五价，VO²⁺ 为四价；V³⁺ 三价，V²⁺ 二价"
+      ],
+      "char_count": 16,
+      "est_seconds": 4.32,
+      "status": "draft"
+    },
+    {
+      "line_id": "L03",
+      "section_id": "context",
+      "order": 3,
+      "display_text": "正极液 V(V)/V(IV)；负极液 V(III)/V(II)",
+      "tts_text": "正极液里是五价和四价，负极液里是三价和二价。",
+      "subtitle_text": "正极液 V(V)/V(IV)；负极液 V(III)/V(II)",
+      "evidence_ids": [
+        "E-002"
+      ],
+      "purpose": "具体化正负极价态",
+      "factual": true,
+      "visual_intent": "正负极电解液罐并列，价态标签随液体颜色对齐",
+      "pronunciation_notes": [
+        "五价=VO₂⁺；四价=VO²⁺；三价=V³⁺；二价=V²⁺"
+      ],
+      "char_count": 20,
+      "est_seconds": 5.41,
+      "status": "draft"
+    },
+    {
+      "line_id": "L04",
+      "section_id": "problem",
+      "order": 4,
+      "display_text": "膜：隔开正负极液，阻止钒离子交叉",
+      "tts_text": "两罐之间隔着膜：既要挡住钒离子，又要让质子通过。",
+      "subtitle_text": "膜：挡住钒离子，放行质子",
+      "evidence_ids": [
+        "E-003"
+      ],
+      "purpose": "提出问题：膜的双重任务",
+      "factual": true,
+      "visual_intent": "镜头推入膜剖面：钒离子被挡在一侧，质子穿过膜孔",
+      "pronunciation_notes": [],
+      "char_count": 21,
+      "est_seconds": 5.68,
+      "status": "draft"
+    },
+    {
+      "line_id": "L05",
+      "section_id": "problem",
+      "order": 5,
+      "display_text": "选择性 ↔ 导电性：此消彼长",
+      "tts_text": "但挡钒越强，质子越难走；导电越好，钒越容易漏——这就是膜的两难。",
+      "subtitle_text": "挡钒越强，质子越难走；导电越好，钒越易漏",
+      "evidence_ids": [
+        "E-006"
+      ],
+      "purpose": "点明两难",
+      "factual": true,
+      "visual_intent": "膜两侧的“选择性”和“导电性”两个指针反向拉扯，离子流方向交替",
+      "pronunciation_notes": [],
+      "char_count": 26,
+      "est_seconds": 7.03,
+      "status": "draft"
+    },
+    {
+      "line_id": "L06",
+      "section_id": "solution",
+      "order": 6,
+      "display_text": "2025：NPBI 超薄多孔膜",
+      "tts_text": "2025 年，研究者用刚性含萘聚苯并咪唑，做出超薄多孔膜。",
+      "subtitle_text": "2025：NPBI 超薄多孔膜",
+      "evidence_ids": [
+        "E-007"
+      ],
+      "purpose": "引入 NPBI 方案",
+      "factual": true,
+      "visual_intent": "膜样品从电堆中取出并放大，材料名与 2025 年标签落在膜表面",
+      "pronunciation_notes": [
+        "NPBI 首次出现读“刚性含萘聚苯并咪唑”"
+      ],
+      "char_count": 21,
+      "est_seconds": 5.68,
+      "status": "draft"
+    },
+    {
+      "line_id": "L07",
+      "section_id": "solution",
+      "order": 7,
+      "display_text": "蛋形大孔 + 致密结构；WAXS 孔径约 3.6 Å",
+      "tts_text": "大孔之间是致密结构，宽角 X 射线散射估算孔径约三点六埃。",
+      "subtitle_text": "蛋形大孔 + 致密结构；孔径约 3.6 Å",
+      "evidence_ids": [
+        "E-008"
+      ],
+      "purpose": "给出结构证据",
+      "factual": true,
+      "visual_intent": "膜截面放大：蛋形大孔之间出现致密结构，WAXS 曲线与 3.6 Å 标注同步出现",
+      "pronunciation_notes": [
+        "WAXS 读“宽角 X 射线散射”；Å 读“埃”"
+      ],
+      "char_count": 24,
+      "est_seconds": 6.49,
+      "status": "draft"
+    },
+    {
+      "line_id": "L08",
+      "section_id": "mechanism",
+      "order": 8,
+      "display_text": "3.6 Å < 水合钒离子 >8.1 Å；膜厚 1.4 µm",
+      "tts_text": "三点六埃的孔比水合钒离子还小，甚至小于水合质子；但膜只有一点四微米厚。",
+      "subtitle_text": "3.6 Å < 水合钒离子；膜厚 1.4 µm",
+      "evidence_ids": [
+        "E-008",
+        "E-010"
+      ],
+      "purpose": "解释尺寸与膜厚",
+      "factual": true,
+      "visual_intent": "水合钒离子被挡在孔口，质子从超薄膜另一侧通过；厚度标尺显示 1.4 µm",
+      "pronunciation_notes": [
+        "Å 读“埃”；µm 读“微米”；水合钒离子尺寸为转引值"
+      ],
+      "char_count": 32,
+      "est_seconds": 8.65,
+      "status": "draft"
+    },
+    {
+      "line_id": "L09",
+      "section_id": "mechanism",
+      "order": 9,
+      "display_text": "超薄厚度 → 缩短质子路径（作者解释）",
+      "tts_text": "作者认为，超薄厚度缩短质子路径，弥补小孔阻力。",
+      "subtitle_text": "超薄厚度缩短质子路径（作者解释）",
+      "evidence_ids": [
+        "E-010"
+      ],
+      "purpose": "标注作者解释",
+      "factual": true,
+      "visual_intent": "质子路径在薄膜中缩短，旁边明确标注“作者解释”，与实测数据用不同颜色区分",
+      "pronunciation_notes": [
+        "该句是作者解释，不是直接观测"
+      ],
+      "char_count": 20,
+      "est_seconds": 5.41,
+      "status": "draft"
+    },
+    {
+      "line_id": "L10",
+      "section_id": "result",
+      "order": 10,
+      "display_text": "VO²⁺ 渗透率 2.28×10⁻⁷ cm²/h（Nafion 212：6.01×10⁻⁵）",
+      "tts_text": "钒渗透率降到十的负七次方平方厘米每小时量级，比对比膜低约两个数量级。",
+      "subtitle_text": "VO²⁺ 渗透率 2.28×10⁻⁷ cm²/h",
+      "evidence_ids": [
+        "E-009"
+      ],
+      "purpose": "报告选择性结果",
+      "factual": true,
+      "visual_intent": "渗透率对比柱状图：NPBI 低柱与 Nafion 212 高柱同轴，标注 VO²⁺ 条件",
+      "pronunciation_notes": [
+        "2.28×10⁻⁷ 读“二点二八乘十的负七次方”；cm²/h 读“平方厘米每小时”"
+      ],
+      "char_count": 32,
+      "est_seconds": 8.65,
+      "status": "draft"
+    },
+    {
+      "line_id": "L11",
+      "section_id": "result",
+      "order": 11,
+      "display_text": "面积电阻 0.015 Ω·cm²（Nafion 212：0.08）",
+      "tts_text": "面积电阻零点零一五欧姆平方厘米，约为纳菲昂二一二的五分之一。",
+      "subtitle_text": "面积电阻 0.015 Ω·cm²",
+      "evidence_ids": [
+        "E-011"
+      ],
+      "purpose": "报告导电性结果",
+      "factual": true,
+      "visual_intent": "面积电阻对比条：0.015 与 0.08 并排，标注“约五分之一”",
+      "pronunciation_notes": [
+        "Ω·cm² 读“欧姆平方厘米”；Nafion 读“纳菲昂”"
+      ],
+      "char_count": 28,
+      "est_seconds": 7.57,
+      "status": "draft"
+    },
+    {
+      "line_id": "L12",
+      "section_id": "result",
+      "order": 12,
+      "display_text": "200 mA/cm²：CE 98.57% · EE 81.72% · 500 cycles",
+      "tts_text": "单电池在二百毫安每平方厘米下，能量效率百分之八十一点七二，稳定循环五百圈。",
+      "subtitle_text": "200 mA/cm²：EE 81.72%，500 圈",
+      "evidence_ids": [
+        "E-012"
+      ],
+      "purpose": "报告单电池性能",
+      "factual": true,
+      "visual_intent": "单电池测试台与效率曲线，200 mA/cm² 条件固定在画面左上，500 圈计数在右下",
+      "pronunciation_notes": [
+        "mA/cm² 读“毫安每平方厘米”；CE 读“库仑效率”；EE 读“能量效率”"
+      ],
+      "char_count": 34,
+      "est_seconds": 9.19,
+      "status": "draft"
+    },
+    {
+      "line_id": "L13",
+      "section_id": "boundary",
+      "order": 13,
+      "display_text": "单电池结果；电堆/长期寿命未验证",
+      "tts_text": "这只是单电池结果；机制解释、电堆和长期寿命仍待验证。",
+      "subtitle_text": "单电池结果；电堆/长期寿命未验证",
+      "evidence_ids": [
+        "E-012",
+        "E-010"
+      ],
+      "purpose": "限定结论边界",
+      "factual": true,
+      "visual_intent": "画面从单电池拉远到电堆轮廓，电堆与寿命图标保持灰色未点亮；机制解释标注“作者解释”",
+      "pronunciation_notes": [],
+      "char_count": 23,
+      "est_seconds": 6.22,
+      "status": "draft"
+    }
+  ]
+}

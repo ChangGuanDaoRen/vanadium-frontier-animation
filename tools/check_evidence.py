@@ -28,6 +28,23 @@ EID_RE = re.compile(r"\bE-\d{3}\b")
 VALID_STATUS = {"verified", "pending", "rejected"}
 VALID_CONFIDENCE = {"high", "medium", "low"}
 VALID_SOURCE_TYPE = {"primary", "review", "supplementary"}
+VALID_EVIDENCE_BASIS = {
+    "direct_measurement",
+    "paper_statement",
+    "cited_literature_value",
+    "review_synthesis",
+    "review_statement",
+    "author_interpretation",
+    "mixed",
+}
+VALID_COMPONENT_BASIS = {
+    "direct_measurement",
+    "paper_statement",
+    "cited_literature_value",
+    "review_synthesis",
+    "review_statement",
+    "author_interpretation",
+}
 
 SOURCE_REQUIRED = [
     "source_id",
@@ -57,6 +74,9 @@ EVIDENCE_REQUIRED = [
     "source_type",
     "verification_status",
     "confidence",
+    "evidence_basis",
+    "independent_source_verified",
+    "usage_scope",
     "planned_script_line",
     "notes",
 ]
@@ -68,6 +88,21 @@ SPECIES = {
     "VO²⁺": {"correct": "四价", "wrong": ["二价", "三价", "五价"]},
     "VO₂⁺": {"correct": "五价", "wrong": ["二价", "三价", "四价"]},
 }
+
+
+def validate_location(loc: dict, where: str) -> list[str]:
+    """Validate one source_location object and return problem messages."""
+    problems: list[str] = []
+    page = loc.get("pdf_page")
+    if not isinstance(page, int) or isinstance(page, bool) or page <= 0:
+        problems.append(f"pdf_page must be positive integer, got {page!r}")
+    for field in ("printed_page", "figure_or_table", "original_context"):
+        if not isinstance(loc.get(field), str) or not loc.get(field, "").strip():
+            problems.append(f"missing {field}")
+    ctx = loc.get("original_context")
+    if isinstance(ctx, str) and len(ctx.strip()) < 20:
+        problems.append("original_context too short (>=20 chars)")
+    return problems
 
 
 def main() -> int:
@@ -178,6 +213,68 @@ def main() -> int:
         if ev.get("source_type") not in VALID_SOURCE_TYPE:
             invalid_schema += 1
             err(eid, f"invalid source_type: {ev.get('source_type')!r}")
+        basis = ev.get("evidence_basis")
+        if basis not in VALID_EVIDENCE_BASIS:
+            invalid_schema += 1
+            err(eid, f"invalid evidence_basis: {basis!r}")
+        if not isinstance(ev.get("independent_source_verified"), bool):
+            invalid_schema += 1
+            err(eid, "independent_source_verified must be boolean")
+        if not isinstance(ev.get("usage_scope"), str) or not ev.get("usage_scope", "").strip():
+            invalid_schema += 1
+            err(eid, "usage_scope must be a non-empty string")
+        if basis == "mixed":
+            comps = ev.get("components")
+            if not isinstance(comps, list) or not comps:
+                invalid_schema += 1
+                err(eid, "mixed evidence requires non-empty components")
+            else:
+                for ci, comp in enumerate(comps):
+                    where = f"{eid}.components[{ci}]"
+                    if not isinstance(comp, dict):
+                        invalid_schema += 1
+                        err(where, "component must be an object")
+                        continue
+                    for cf in ("component_id", "statement", "basis", "independent_source_verified", "source_location"):
+                        if cf not in comp:
+                            invalid_schema += 1
+                            err(where, f"missing {cf}")
+                    if comp.get("basis") not in VALID_COMPONENT_BASIS:
+                        invalid_schema += 1
+                        err(where, f"invalid component basis: {comp.get('basis')!r}")
+                    if not isinstance(comp.get("independent_source_verified"), bool):
+                        invalid_schema += 1
+                        err(where, "independent_source_verified must be boolean")
+                    if comp.get("basis") in {"cited_literature_value", "author_interpretation"} and comp.get("independent_source_verified") is True:
+                        invalid_schema += 1
+                        err(where, f"{comp.get('basis')} must not claim independent_source_verified=true")
+                    loc = comp.get("source_location")
+                    if not isinstance(loc, dict):
+                        invalid_schema += 1
+                        err(where, "source_location must be an object")
+                    else:
+                        problems = validate_location(loc, where)
+                        if problems:
+                            invalid_schema += len(problems)
+                            for problem in problems:
+                                err(where, problem)
+        if "source_locations" in ev:
+            locs = ev.get("source_locations")
+            if not isinstance(locs, list) or not locs:
+                invalid_schema += 1
+                err(eid, "source_locations must be a non-empty array when present")
+            else:
+                for li, loc in enumerate(locs):
+                    if not isinstance(loc, dict):
+                        invalid_schema += 1
+                        err(f"{eid}.source_locations[{li}]", "location must be an object")
+                    else:
+                        where = f"{eid}.source_locations[{li}]"
+                        problems = validate_location(loc, where)
+                        if problems:
+                            invalid_schema += len(problems)
+                            for problem in problems:
+                                err(where, problem)
         if not isinstance(ev.get("planned_script_line"), list):
             invalid_schema += 1
             err(eid, "planned_script_line must be an array")
@@ -221,6 +318,35 @@ def main() -> int:
             if not isinstance(note, str) or not note.strip():
                 invalid_schema += 1
                 err(eid, "rejected evidence should keep notes")
+            rejected_object = ev.get("rejected_object")
+            if rejected_object not in {"inference_not_statement", "statement", "value", "scope"}:
+                invalid_schema += 1
+                err(eid, f"invalid or missing rejected_object: {rejected_object!r}")
+            if rejected_object == "inference_not_statement":
+                if ev.get("source_statement_verified") is not True:
+                    invalid_schema += 1
+                    err(eid, "rejected inference must explicitly mark source_statement_verified=true")
+                refs = ev.get("review_references")
+                if not isinstance(refs, list) or not refs:
+                    invalid_schema += 1
+                    err(eid, "rejected inference must record review_references")
+                else:
+                    for ri, ref in enumerate(refs):
+                        where = f"{eid}.review_references[{ri}]"
+                        if not isinstance(ref, dict):
+                            invalid_schema += 1
+                            err(where, "reference must be an object")
+                            continue
+                        if not isinstance(ref.get("ref_number"), int) or isinstance(ref.get("ref_number"), bool):
+                            invalid_schema += 1
+                            err(where, "ref_number must be integer")
+                        for field in ("citation", "doi"):
+                            if not isinstance(ref.get(field), str) or not ref.get(field, "").strip():
+                                invalid_schema += 1
+                                err(where, f"missing {field}")
+                        if not isinstance(ref.get("in_zotero"), bool):
+                            invalid_schema += 1
+                            err(where, "in_zotero must be boolean")
 
         # Numeric evidence must have unit and conditions.
         value = ev.get("value")
@@ -331,15 +457,24 @@ def main() -> int:
             err("chemistry-map", f"no correct mapping found for {species} -> {SPECIES[species]['correct']}")
 
     # 6. Report and print
-    usable_for_content = verified
+    claim_evidence_ids: set[str] = set()
+    for _cid, line in claim_rows:
+        claim_evidence_ids.update(EID_RE.findall(line))
+    claim_referenced_verified = sum(
+        1 for ref in claim_evidence_ids if ev_map.get(ref, {}).get("verification_status") == "verified"
+    )
+    usable_for_content = claim_referenced_verified
+    unused_verified = verified - claim_referenced_verified
     stats = {
         "sources": len(sources),
         "sources_full_text_verified": sum(1 for s in sources if isinstance(s, dict) and s.get("full_text_verified") is True),
         "evidence_total": len(evidence),
-        "verified": verified,
-        "pending": pending,
-        "rejected": rejected,
+        "verified_total": verified,
+        "pending_total": pending,
+        "rejected_total": rejected,
+        "claim_referenced_verified": claim_referenced_verified,
         "usable_for_content": usable_for_content,
+        "unused_verified": unused_verified,
         "rejected_excluded": rejected,
         "missing_source": missing_source,
         "missing_page": missing_page,

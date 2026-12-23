@@ -1,0 +1,220 @@
+[
+  {
+    "term_id": "T-001",
+    "display_form": "VO₂⁺",
+    "tts_form": "五价钒离子",
+    "pronunciation": "wǔ jià fán lí zǐ",
+    "usage_context": "正极氧化态 V(V)，二氧钒(V)离子；首次可由画面价态环辅助说明",
+    "related_line_ids": [
+      "L02",
+      "L03"
+    ],
+    "related_evidence_ids": [
+      "E-002"
+    ],
+    "notes": "不得读成四价；VO₂⁺ 中 V 为 +5。"
+  },
+  {
+    "term_id": "T-002",
+    "display_form": "VO²⁺",
+    "tts_form": "四价钒酰离子",
+    "pronunciation": "sì jià fán xiān lí zǐ",
+    "usage_context": "正极还原态 V(IV)，vanadyl 离子；VO²⁺ 渗透率测试对象",
+    "related_line_ids": [
+      "L02",
+      "L03",
+      "L10"
+    ],
+    "related_evidence_ids": [
+      "E-002",
+      "E-009"
+    ],
+    "notes": "不得读成五价；VO²⁺ 中 V 为 +4。"
+  },
+  {
+    "term_id": "T-003",
+    "display_form": "V³⁺",
+    "tts_form": "三价钒离子",
+    "pronunciation": "sān jià fán lí zǐ",
+    "usage_context": "负极氧化态 V(III)",
+    "related_line_ids": [
+      "L02",
+      "L03"
+    ],
+    "related_evidence_ids": [
+      "E-002"
+    ],
+    "notes": "V³⁺ 中 V 为 +3。"
+  },
+  {
+    "term_id": "T-004",
+    "display_form": "V²⁺",
+    "tts_form": "二价钒离子",
+    "pronunciation": "èr jià fán lí zǐ",
+    "usage_context": "负极还原态 V(II)",
+    "related_line_ids": [
+      "L02",
+      "L03"
+    ],
+    "related_evidence_ids": [
+      "E-002"
+    ],
+    "notes": "V²⁺ 中 V 为 +2。"
+  },
+  {
+    "term_id": "T-005",
+    "display_form": "NPBI",
+    "tts_form": "刚性含萘聚苯并咪唑",
+    "pronunciation": "gāng xìng hán nài jù běn bìng mī zuò",
+    "usage_context": "首次出现读全称；后续可用“这种膜”指代",
+    "related_line_ids": [
+      "L06"
+    ],
+    "related_evidence_ids": [
+      "E-007"
+    ],
+    "notes": "论文全称 rigid naphthalene-containing polybenzimidazole；不可简称为普通 PBI。"
+  },
+  {
+    "term_id": "T-006",
+    "display_form": "Nafion 212",
+    "tts_form": "纳菲昂二一二",
+    "pronunciation": "nà fēi áng èr yī èr",
+    "usage_context": "商业对照膜；首次出现读全称",
+    "related_line_ids": [
+      "L11"
+    ],
+    "related_evidence_ids": [
+      "E-011"
+    ],
+    "notes": "Nafion 为商品名，中文读法统一为“纳菲昂”。"
+  },
+  {
+    "term_id": "T-007",
+    "display_form": "Å",
+    "tts_form": "埃",
+    "pronunciation": "āi",
+    "usage_context": "孔径单位 3.6 Å",
+    "related_line_ids": [
+      "L07",
+      "L08"
+    ],
+    "related_evidence_ids": [
+      "E-008"
+    ],
+    "notes": "1 Å = 0.1 nm；TTS 不读字母 A。"
+  },
+  {
+    "term_id": "T-008",
+    "display_form": "µm",
+    "tts_form": "微米",
+    "pronunciation": "wēi mǐ",
+    "usage_context": "膜厚 1.4 µm",
+    "related_line_ids": [
+      "L08"
+    ],
+    "related_evidence_ids": [
+      "E-008",
+      "E-010"
+    ],
+    "notes": "TTS 不读“mu m”。"
+  },
+  {
+    "term_id": "T-009",
+    "display_form": "WAXS",
+    "tts_form": "宽角 X 射线散射",
+    "pronunciation": "kuān jiǎo X shè xiàn sàn shè",
+    "usage_context": "3.6 Å 孔径的测量方法",
+    "related_line_ids": [
+      "L07"
+    ],
+    "related_evidence_ids": [
+      "E-008"
+    ],
+    "notes": "首次出现可读全称；不要读成单个字母串。"
+  },
+  {
+    "term_id": "T-010",
+    "display_form": "Ω·cm²",
+    "tts_form": "欧姆平方厘米",
+    "pronunciation": "ōu mǔ píng fāng lí mǐ",
+    "usage_context": "面积电阻单位",
+    "related_line_ids": [
+      "L11"
+    ],
+    "related_evidence_ids": [
+      "E-011"
+    ],
+    "notes": "不读“omega cm2”。"
+  },
+  {
+    "term_id": "T-011",
+    "display_form": "mA/cm²",
+    "tts_form": "毫安每平方厘米",
+    "pronunciation": "háo ān měi píng fāng lí mǐ",
+    "usage_context": "电流密度条件",
+    "related_line_ids": [
+      "L12"
+    ],
+    "related_evidence_ids": [
+      "E-012"
+    ],
+    "notes": "不读字母缩写。"
+  },
+  {
+    "term_id": "T-012",
+    "display_form": "cm²/h",
+    "tts_form": "平方厘米每小时",
+    "pronunciation": "píng fāng lí mǐ měi xiǎo shí",
+    "usage_context": "钒渗透率单位",
+    "related_line_ids": [
+      "L10"
+    ],
+    "related_evidence_ids": [
+      "E-009"
+    ],
+    "notes": "不读“cm2 per h”。"
+  },
+  {
+    "term_id": "T-013",
+    "display_form": "CE",
+    "tts_form": "库仑效率",
+    "pronunciation": "kù lún xiào lǜ",
+    "usage_context": "单电池性能指标；画面显示 CE，旁白只在需要时读全称",
+    "related_line_ids": [
+      "L12"
+    ],
+    "related_evidence_ids": [
+      "E-012"
+    ],
+    "notes": "当前 L12 旁白只读能量效率；若后续加入 CE，使用本读法。"
+  },
+  {
+    "term_id": "T-014",
+    "display_form": "EE",
+    "tts_form": "能量效率",
+    "pronunciation": "néng liàng xiào lǜ",
+    "usage_context": "单电池性能指标",
+    "related_line_ids": [
+      "L12"
+    ],
+    "related_evidence_ids": [
+      "E-012"
+    ],
+    "notes": "L12 旁白读“能量效率”。"
+  },
+  {
+    "term_id": "T-015",
+    "display_form": "2.28×10⁻⁷",
+    "tts_form": "二点二八乘十的负七次方",
+    "pronunciation": "èr diǎn èr bā chéng shí de fù qī cì fāng",
+    "usage_context": "VO²⁺ 渗透率数值；L10 旁白采用“十的负七次方量级”的口语近似",
+    "related_line_ids": [
+      "L10"
+    ],
+    "related_evidence_ids": [
+      "E-009"
+    ],
+    "notes": "画面保留精确值；旁白不堆叠精确数字，避免听感过载。"
+  }
+]

@@ -77,11 +77,20 @@
 
 ### 2.4 其他科学问题
 
-1. **已否决的 0.6/0.3 nm 简化口径**：`S-003`（RYNSZHCP）PDF p3 原文称钒离子半径 `>0.6 nm`、载流离子 `H⁺, H₃O⁺, SO₄²⁻, HSO₄⁻` 半径 `<0.3 nm`，并以此解释离子筛分（Fig. 1d）。该口径与方向 A 一手论文 `DTLRX6L2` 的尺寸数据不一致（3.6 Å 孔同时小于水合钒离子 >8.1 Å 和水合质子 4.12 Å），并且把半径/直径口径与多类载流离子混在一起；未给出一手测量细节。已作为 `E-013` 保留为 `rejected`，并写明否决原因。不得用于旁白。
+1. **0.6/0.3 nm 综述口径的用途否决**：`S-003`（RYNSZHCP）PDF p3 原文确实称钒离子半径 `>0.6 nm`、载流离子 `H⁺, H₃O⁺, SO₄²⁻, HSO₄⁻` 半径 `<0.3 nm`，并以此解释离子筛分（Fig. 1d）。该原始引文 [43]/[44] 不在 Zotero 库，无法独立核验原始数值；该一般性尺寸对比也不能直接用于解释 `NPBI@HEP` 的 3.6 Å 孔 + 1.4 µm 超薄厚度 + 作者解释。`E-013` 否决的是“直接用于 NPBI 特定机制”的推论（`rejected_object=inference_not_statement`），不是综述陈述本身；`source_statement_verified=true`，`independent_source_verified=false`。不得用于旁白。
 2. **两篇综述不是相互独立的证据**：`S-002`（ILPL5IPG）与 `S-003`（RYNSZHCP）共享通讯作者（Hongxia Wang；S-003 另有 Jiaye Ye）。两者可作综述共识，但不能当作两条独立验证；一手锚点只用 `S-001`（DTLRX6L2）。
 3. **综述引文与实验测量的边界**：Nafion 膜 500–1000 USD/m²（`E-005`）来自 `S-003` 引文 [60]，不是论文实测；15 nm 孔径设计建议（`E-004`）来自综述引文 [48]。台账中已写入 `conditions`。
 4. **原报告证据表页码修正**：面积电阻对比原报告标 `PDF p7`，实际 0.015 在 PDF p5、0.08 在 PDF p6、约 5 倍在 PDF p7；已在报告修正。原报告 E-006 把多个测量合并一行且无实验条件，现拆为 `E-008`、`E-009`、`E-011`、`E-012`，分别带条件。
 5. **原报告 E-002 氧化态对表述已补全**：改为正极 `VO₂⁺(V)/VO²⁺(IV)`、负极 `V³⁺(III)/V²⁺(II)`。
+
+## 2.5 M1 收口复核（2026-12-23 补记）
+
+- **E-013 重新定性**：`RYNSZHCP` PDF p3 的 0.6/0.3 nm 表述确实存在，已核对原文；其参考文献 [43] Yang et al. 2014（DOI `10.1016/j.memsci.2013.08.048`）与 [44] Liu et al. 2017（DOI `10.1002/celc.201700244`）均不在 Zotero 库，无法独立核验原始数值。E-013 现在否决的是“把该一般性尺寸对比直接用于解释 NPBI@HEP 特定机制”的推论（`rejected_object=inference_not_statement`），不是否决综述陈述本身；`source_statement_verified=true`，`independent_source_verified=false`，`usage_scope=not_applicable_to_npbi_specific_mechanism`。
+- **E-008 分层**：`E-008a` 是 WAXS 峰推算 3.6 Å 的 `direct_measurement`；`E-008b` 是水合钒离子 >8.1 Å 的 `cited_literature_value`，`independent_source_verified=false`。
+- **E-010 分层**：`E-010a` 是水合质子 4.12 Å 的 `cited_literature_value`；`E-010b` 是“超薄厚度补偿小孔阻力”的 `author_interpretation`，`independent_source_verified=false`。
+- **E-011 / E-012 跨页定位**：E-011 增加 PDF p5、p6、p7 三处 `source_locations`（0.015 Ω·cm²、Nafion 0.08 Ω·cm²、约低 5 倍）；E-012 增加 PDF p1 摘要与 p7 Fig. 7 两处 `source_locations`（CE/EE、500 圈）。
+- **检查脚本统计口径**：`usable_for_content` 改为按内容基线实际引用的 unique verified 计算（`claim_referenced_verified`），不再直接取整个 verified 数组长度；并新增 `verified_total`、`pending_total`、`rejected_total`、`unused_verified`。
+- **实际验收**：2026-12-23 运行 `python tools/check_evidence.py` 返回 PASS；`verified_total=12`、`pending_total=0`、`rejected_total=1`、`claim_referenced_verified=12`、`usable_for_content=12`。详见 `docs/04-m1-acceptance.md`。
 
 ## 3. 已修正的技术设计问题与边界
 
