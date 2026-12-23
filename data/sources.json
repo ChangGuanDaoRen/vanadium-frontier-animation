@@ -1,0 +1,86 @@
+[
+  {
+    "source_id": "S-001",
+    "zotero_item_key": "DTLRX6L2",
+    "title": "A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries",
+    "authors": [
+      "Yan, Jingkun",
+      "Yuan, Xianzhi",
+      "Liang, Zhenxing",
+      "Lu, Wenjing",
+      "Li, Xianfeng"
+    ],
+    "publication_year": 2025,
+    "doi": "10.1007/s12209-025-00435-3",
+    "journal": "Transactions of Tianjin University, 31(3):320-329",
+    "source_type": "primary",
+    "full_text_verified": true,
+    "pdf_attachment_key": "YZ6Q828E",
+    "notes": "一手研究论文，方向 A 的核心锚点。PDF 共 10 页，物理页 p1-p10 对应印刷页 320-329；已通过 Zotero PDF 页面读取与 pdftotext 提取全文核对。"
+  },
+  {
+    "source_id": "S-002",
+    "zotero_item_key": "ILPL5IPG",
+    "title": "The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries",
+    "authors": [
+      "Ye, Jiaye",
+      "Xia, Lu",
+      "Li, Huiyun",
+      "De Arquer, F. Pelayo Garcia",
+      "Wang, Hongxia"
+    ],
+    "publication_year": 2024,
+    "doi": "10.1002/adma.202402090",
+    "journal": "Advanced Materials, 36(28):2402090",
+    "source_type": "review",
+    "full_text_verified": true,
+    "pdf_attachment_key": "YBNF2YXA",
+    "notes": "综述文章，PDF 共 24 页，页脚标注 2402090 (n of 24)。全文可读；本轮核对了 p1、p2、p3、p5 的引用段落。与 S-003 有共同通讯作者（Hongxia Wang），不构成相互独立验证。"
+  },
+  {
+    "source_id": "S-003",
+    "zotero_item_key": "RYNSZHCP",
+    "title": "Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives",
+    "authors": [
+      "Huynh, Tan Trung Kien",
+      "Yang, Tong",
+      "P S, Nayanthara",
+      "Yang, Yang",
+      "Ye, Jiaye",
+      "Wang, Hongxia"
+    ],
+    "publication_year": 2025,
+    "doi": "10.1007/s40820-025-01736-x",
+    "journal": "Nano-Micro Letters, 17:260",
+    "source_type": "review",
+    "full_text_verified": true,
+    "pdf_attachment_key": "87A9VBDB",
+    "notes": "综述文章，PDF 共 37 页，页眉 Nano-Micro Lett. (2025) 17:260。全文可读；本轮核对了 p1、p3、p7 的引用段落。与 S-002 有共同通讯作者（Jiaye Ye、Hongxia Wang），不构成相互独立验证。p3 的 0.6/0.3 nm 简化口径已登记为 rejected（见证据 E-013）。"
+  },
+  {
+    "source_id": "S-004",
+    "zotero_item_key": "KS3Y256J",
+    "title": "Balanced-state electrolytes overcome crossover in vanadium redox flow batteries",
+    "authors": [
+      "Wang, Zhenyu",
+      "Guo, Zixiao",
+      "Wang, Tianshuai",
+      "Li, Yiju",
+      "Sun, Jing",
+      "Shen, Jiadong",
+      "Ren, Jiayou",
+      "Xu, Xiaosa",
+      "Li, Jin",
+      "Lei, Yuan",
+      "Fan, Xinzhuang",
+      "Zhao, Tianshou"
+    ],
+    "publication_year": 2026,
+    "doi": "10.1038/s41467-026-70872-8",
+    "journal": "Nature Communications, 17(1)",
+    "source_type": "primary",
+    "full_text_verified": false,
+    "pdf_attachment_key": "",
+    "notes": "仅登记文献缺口，不用于方向 A。Zotero 主条目无附件（仅元数据）；库内另有其 Supplementary Information 条目 DBNEJBZK（附件 DP6PECQP），但 SI 不能替代主文全文，因此未作为证据来源引用。"
+  }
+]
