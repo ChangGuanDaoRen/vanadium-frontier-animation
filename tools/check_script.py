@@ -28,6 +28,23 @@ UNIT_RE = re.compile(r"Å|µm|Ω|cm²|mA|WAXS|Nafion|NPBI|CE|EE|×10|%")
 
 VALID_SECTIONS = {"hook", "context", "problem", "solution", "mechanism", "result", "boundary"}
 
+CONTEXT_REQUIREMENTS = {
+    "L01": [("E-001", "energy is stored in the electrolyte")],
+    "L04": [("E-003", "prevent the vanadium ions from cross-mixing"), ("E-003", "proton conduction to maintain charge balance")],
+    "L05": [("E-006", "somewhat correlated"), ("E-006", "often accompanied with increased vanadium ion permeation")],
+    "L07": [("E-008", "pore size of ~3.6 Å")],
+    "L08": [("E-008", "hydrated vanadium ions (> 8.1 Å)"), ("E-010", "hydrated protons (4.12 Å)")],
+    "L09": [("E-010", "ultralow thickness"), ("E-010", "highly hydrophilic")],
+    "L10": [("E-009", "2.28 × 10⁻⁷"), ("E-009", "6.01 × 10⁻⁵")],
+    "L11": [("E-011", "0.015"), ("E-011", "0.08")],
+    "L12": [("E-012", "98.57"), ("E-012", "81.72"), ("E-012", "500 cycles")],
+    "L13": [("E-012", "单电池"), ("E-010", "作者解释")],
+}
+
+
+def ev_text(ev: dict) -> str:
+    return json.dumps(ev, ensure_ascii=False)
+
 
 def fail(errors: list[str], stats: dict) -> int:
     print("FAIL")
@@ -82,8 +99,8 @@ def main() -> int:
     ev_map = {e.get("evidence_id"): e for e in evidence if isinstance(e, dict)}
 
     # 2. Top-level script fields
-    if script.get("script_version") != "v001":
-        err("script", f"script_version expected v001, got {script.get('script_version')!r}")
+    if script.get("script_version") != "v002":
+        err("script", f"script_version expected v002, got {script.get('script_version')!r}")
     if script.get("proposal_status") != "pending_user_approval":
         err("script", "proposal_status must remain pending_user_approval (do not mark approved)")
     if script.get("assumed_topic") != "direction_A":
@@ -117,6 +134,8 @@ def main() -> int:
     pending_refs = 0
     not_in_brief_refs = 0
     subtitle_errors = 0
+    derived_value_errors = 0
+    quality_rule_errors = 0
     order_values: list[int] = []
 
     # Parse content brief claim table references (the content baseline).
@@ -188,6 +207,85 @@ def main() -> int:
             if eid not in brief_claim_refs:
                 not_in_brief_refs += 1
                 err(lid, f"evidence {eid} is not referenced by any content-brief claim")
+
+        # 3.1 Context checks: each key line must cite evidence whose text contains the quoted fact.
+        for req_eid, needle in CONTEXT_REQUIREMENTS.get(lid, []):
+            if req_eid not in eids:
+                quality_rule_errors += 1
+                err(lid, f"must cite {req_eid} for context check {needle!r}")
+            elif needle not in ev_text(ev_map[req_eid]):
+                quality_rule_errors += 1
+                err(lid, f"evidence {req_eid} context missing {needle!r}")
+
+        # 3.2 Derived-value checks: numerator/denominator/computed_value must agree and cite script evidence.
+        derived = line.get("derived_values", [])
+        if not isinstance(derived, list):
+            derived_value_errors += 1
+            err(lid, "derived_values must be an array when present")
+            derived = []
+        for di, dv in enumerate(derived):
+            where = f"{lid}.derived_values[{di}]"
+            if not isinstance(dv, dict):
+                derived_value_errors += 1
+                err(where, "derived value must be an object")
+                continue
+            for field in ("name", "formula", "numerator", "denominator", "computed_value", "rounded_display", "source_evidence_ids", "note"):
+                if field not in dv:
+                    derived_value_errors += 1
+                    err(where, f"missing {field}")
+            try:
+                num = float(dv.get("numerator"))
+                den = float(dv.get("denominator"))
+                comp = float(dv.get("computed_value"))
+                if den == 0 or abs(num / den - comp) > 0.01:
+                    derived_value_errors += 1
+                    err(where, f"computed_value {comp} does not match {num}/{den}")
+            except (TypeError, ValueError):
+                derived_value_errors += 1
+                err(where, "numerator/denominator/computed_value must be numeric")
+            src_ids = dv.get("source_evidence_ids")
+            if not isinstance(src_ids, list) or not set(src_ids).issubset(set(eids)):
+                derived_value_errors += 1
+                err(where, "source_evidence_ids must be a subset of line evidence_ids")
+
+        # 3.3 Specific narration-quality checks from M2.1 review.
+        def check(cond: bool, msg: str) -> None:
+            nonlocal quality_rule_errors
+            if not cond:
+                quality_rule_errors += 1
+                err(lid, msg)
+
+        if lid == "L04":
+            for needle in ("抑制", "质子", "电荷平衡"):
+                check(needle in tts, f"L04 tts_text must contain {needle!r}")
+        if lid == "L05":
+            check(any(w in tts for w in ("往往", "通常", "可能")), "L05 must hedge the trade-off (往往/通常/可能)")
+            check(not any(w in tts for w in ("必然", "一定", "总是")), "L05 must not use absolute wording")
+            check("越" not in tts, "L05 must not use strict 越...越... proportionality")
+        if lid == "L06":
+            check("刚性含萘聚苯并咪唑" in tts, "L06 tts_text must spell out rigid naphthalene-containing polybenzimidazole")
+            check("刚性含萘聚苯并咪唑" in display, "L06 display_text must give the Chinese full name")
+        if lid == "L08":
+            for needle in ("3.6", "8.1", "4.12", "1.4", "转引"):
+                check(needle in display, f"L08 display_text must contain {needle!r}")
+            check("<" not in display, "L08 display_text must not use ambiguous < comparisons")
+        if lid == "L09":
+            check("作者" in tts, "L09 must attribute the explanation to the authors")
+            check("亲水性" in tts, "L09 tts_text must mention hydrophilicity")
+        if lid == "L10":
+            for needle in ("2.28", "6.01", "VO²⁺", "Nafion 212", "264"):
+                check(needle in display, f"L10 display_text must contain {needle!r}")
+            check("二百六十四" in tts, "L10 tts_text must state the ~264x comparison")
+        if lid == "L11":
+            for needle in ("0.015", "0.08", "Nafion 212", "1/5"):
+                check(needle in display, f"L11 display_text must contain {needle!r}")
+        if lid == "L12":
+            for needle in ("200 mA/cm²", "98.57", "81.72", "500"):
+                check(needle in display, f"L12 display_text must contain {needle!r}")
+        if lid == "L13":
+            for needle in ("单电池", "电堆", "长期"):
+                check(needle in tts, f"L13 tts_text must contain {needle!r}")
+            check("机制" in display, "L13 display_text must mention the mechanism interpretation")
 
         # TTS must not contain raw formulas/units
         if FORMULA_RE.search(tts) or UNICODE_SCRIPT_RE.search(tts):
@@ -280,6 +378,8 @@ def main() -> int:
             for field in ("display_form", "tts_form", "pronunciation", "usage_context", "notes"):
                 if not isinstance(term.get(field), str) or not term.get(field, "").strip():
                     err(tid, f"missing {field}")
+            if term.get("tts_verification_status") != "pending_audio_test":
+                err(tid, "tts_verification_status must remain pending_audio_test until M3 audio test")
             for field in ("related_line_ids", "related_evidence_ids"):
                 if not isinstance(term.get(field), list):
                     err(tid, f"{field} must be an array")
@@ -295,6 +395,14 @@ def main() -> int:
             "VO²⁺": "四价",
             "V³⁺": "三价",
             "V²⁺": "二价",
+            "NPBI": "刚性含萘聚苯并咪唑",
+            "Nafion 212": "纳菲昂二一二",
+            "WAXS": "宽角 X 射线散射",
+            "Å": "埃",
+            "µm": "微米",
+            "Ω·cm²": "欧姆平方厘米",
+            "mA/cm²": "毫安每平方厘米",
+            "cm²/h": "平方厘米每小时",
         }
         for display_form, valence in required_terms.items():
             matches = [t for t in pron if isinstance(t, dict) and t.get("display_form") == display_form]
@@ -361,6 +469,8 @@ def main() -> int:
         "unique_evidence_ids": len(used_evidence_ids),
         "formula_errors": formula_errors,
         "unit_errors": unit_errors,
+        "derived_value_errors": derived_value_errors,
+        "specific_rule_errors": quality_rule_errors,
         "invalid_evidence_refs": invalid_evidence_refs,
         "rejected_evidence_refs": rejected_refs,
         "pending_evidence_refs": pending_refs,

@@ -4,7 +4,7 @@
     "display_form": "VO₂⁺",
     "tts_form": "五价钒离子",
     "pronunciation": "wǔ jià fán lí zǐ",
-    "usage_context": "正极氧化态 V(V)，二氧钒(V)离子；首次可由画面价态环辅助说明",
+    "usage_context": "正极氧化态 V(V)，二氧钒(V)离子",
     "related_line_ids": [
       "L02",
       "L03"
@@ -12,7 +12,8 @@
     "related_evidence_ids": [
       "E-002"
     ],
-    "notes": "不得读成四价；VO₂⁺ 中 V 为 +5。"
+    "notes": "不得读成四价；VO₂⁺ 中 V 为 +5。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-002",
@@ -29,7 +30,8 @@
       "E-002",
       "E-009"
     ],
-    "notes": "不得读成五价；VO²⁺ 中 V 为 +4。"
+    "notes": "不得读成五价；VO²⁺ 中 V 为 +4。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-003",
@@ -44,7 +46,8 @@
     "related_evidence_ids": [
       "E-002"
     ],
-    "notes": "V³⁺ 中 V 为 +3。"
+    "notes": "V³⁺ 中 V 为 +3。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-004",
@@ -59,7 +62,8 @@
     "related_evidence_ids": [
       "E-002"
     ],
-    "notes": "V²⁺ 中 V 为 +2。"
+    "notes": "V²⁺ 中 V 为 +2。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-005",
@@ -73,21 +77,25 @@
     "related_evidence_ids": [
       "E-007"
     ],
-    "notes": "论文全称 rigid naphthalene-containing polybenzimidazole；不可简称为普通 PBI。"
+    "notes": "论文全称 rigid naphthalene-containing polybenzimidazole；不可简称为普通 PBI。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-006",
     "display_form": "Nafion 212",
     "tts_form": "纳菲昂二一二",
     "pronunciation": "nà fēi áng èr yī èr",
-    "usage_context": "商业对照膜；首次出现读全称",
+    "usage_context": "商业对照膜；L10、L11 均出现",
     "related_line_ids": [
+      "L10",
       "L11"
     ],
     "related_evidence_ids": [
+      "E-009",
       "E-011"
     ],
-    "notes": "Nafion 为商品名，中文读法统一为“纳菲昂”。"
+    "notes": "Nafion 为商品名，中文读法统一为“纳菲昂”。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-007",
@@ -102,7 +110,8 @@
     "related_evidence_ids": [
       "E-008"
     ],
-    "notes": "1 Å = 0.1 nm；TTS 不读字母 A。"
+    "notes": "1 Å = 0.1 nm；TTS 不读字母 A。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-008",
@@ -117,7 +126,8 @@
       "E-008",
       "E-010"
     ],
-    "notes": "TTS 不读“mu m”。"
+    "notes": "TTS 不读“mu m”。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-009",
@@ -131,7 +141,8 @@
     "related_evidence_ids": [
       "E-008"
     ],
-    "notes": "首次出现可读全称；不要读成单个字母串。"
+    "notes": "首次出现读全称；不要读成单个字母串。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-010",
@@ -145,7 +156,8 @@
     "related_evidence_ids": [
       "E-011"
     ],
-    "notes": "不读“omega cm2”。"
+    "notes": "不读“omega cm2”。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-011",
@@ -159,7 +171,8 @@
     "related_evidence_ids": [
       "E-012"
     ],
-    "notes": "不读字母缩写。"
+    "notes": "不读字母缩写。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-012",
@@ -173,21 +186,23 @@
     "related_evidence_ids": [
       "E-009"
     ],
-    "notes": "不读“cm2 per h”。"
+    "notes": "不读“cm2 per h”。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-013",
     "display_form": "CE",
     "tts_form": "库仑效率",
     "pronunciation": "kù lún xiào lǜ",
-    "usage_context": "单电池性能指标；画面显示 CE，旁白只在需要时读全称",
+    "usage_context": "单电池性能指标；画面显示 CE，旁白不读 CE",
     "related_line_ids": [
       "L12"
     ],
     "related_evidence_ids": [
       "E-012"
     ],
-    "notes": "当前 L12 旁白只读能量效率；若后续加入 CE，使用本读法。"
+    "notes": "当前 L12 旁白只读能量效率；若后续加入 CE，使用本读法。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-014",
@@ -201,20 +216,52 @@
     "related_evidence_ids": [
       "E-012"
     ],
-    "notes": "L12 旁白读“能量效率”。"
+    "notes": "L12 旁白读“能量效率”。",
+    "tts_verification_status": "pending_audio_test"
   },
   {
     "term_id": "T-015",
     "display_form": "2.28×10⁻⁷",
     "tts_form": "二点二八乘十的负七次方",
     "pronunciation": "èr diǎn èr bā chéng shí de fù qī cì fāng",
-    "usage_context": "VO²⁺ 渗透率数值；L10 旁白采用“十的负七次方量级”的口语近似",
+    "usage_context": "VO²⁺ 渗透率数值（画面显示）",
     "related_line_ids": [
       "L10"
     ],
     "related_evidence_ids": [
       "E-009"
     ],
-    "notes": "画面保留精确值；旁白不堆叠精确数字，避免听感过载。"
+    "notes": "画面保留精确值；当前旁白只说相对倍数“二百六十四分之一”。",
+    "tts_verification_status": "pending_audio_test"
+  },
+  {
+    "term_id": "T-016",
+    "display_form": "1/264",
+    "tts_form": "二百六十四分之一",
+    "pronunciation": "èr bǎi liù shí sì fēn zhī yī",
+    "usage_context": "渗透率对比的派生比值",
+    "related_line_ids": [
+      "L10"
+    ],
+    "related_evidence_ids": [
+      "E-009"
+    ],
+    "notes": "由 6.01×10⁻⁵ / 2.28×10⁻⁷ ≈ 263.6 取整；不是论文直接给出的倍数。",
+    "tts_verification_status": "pending_audio_test"
+  },
+  {
+    "term_id": "T-017",
+    "display_form": "1/5",
+    "tts_form": "五分之一",
+    "pronunciation": "wǔ fēn zhī yī",
+    "usage_context": "面积电阻对比的约数",
+    "related_line_ids": [
+      "L11"
+    ],
+    "related_evidence_ids": [
+      "E-011"
+    ],
+    "notes": "由 0.08 / 0.015 ≈ 5.33 得到的约数；论文表述为 approximately five times lower。",
+    "tts_verification_status": "pending_audio_test"
   }
 ]

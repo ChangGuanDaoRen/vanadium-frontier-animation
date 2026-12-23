@@ -90,7 +90,7 @@ chemistry_mapping_errors=0
 | Evidence | 字段/分段 | 结论 |
 |---|---|---|
 | E-008 | `E-008a` `direct_measurement`；`E-008b` `cited_literature_value` | 3.6 Å 是 WAXS 直接推算；水合钒 >8.1 Å 是转引值，`independent_source_verified=false` |
-| E-010 | `E-010a` `cited_literature_value`；`E-010b` `author_interpretation` | 水合质子 4.12 Å 是转引值；超薄厚度补偿是作者解释，不是直接观测 |
+| E-010 | `E-010a` `cited_literature_value`；`E-010b` / `E-010c` `author_interpretation` | 水合质子 4.12 Å 是转引值；超薄厚度补偿与亲水性促进质子传输都是作者解释，不是直接观测 |
 | E-009 / E-011 / E-012 | `direct_measurement` | 渗透率、面积电阻、单电池性能为论文实验/测试结果 |
 | E-007 | `paper_statement` | NPBI 定义与 NIPS 制备为论文自身陈述 |
 | E-001 / E-002 / E-003 / E-004 / E-005 / E-006 | `review_synthesis` | 综述概括；两篇综述共享通讯作者，不构成独立验证 |

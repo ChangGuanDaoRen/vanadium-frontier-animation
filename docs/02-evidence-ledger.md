@@ -126,19 +126,22 @@
 - 定位：PDF p5 / 印刷 `324`；`Fig. 4a; text p.324`
 - 原文：`However, even though it is only 1.4 μm in thickness, the VO²⁺ permeability of NPBI@HEP decreases to as low as 2.28 × 10⁻⁷ cm²/h, which is significantly lower than that of Nafion 212 (6.01 × 10⁻⁵ cm²/h), indicating much higher selectivity.`
 - 备注：2.28×10⁻⁷ cm²/h 是 VO²⁺ 的渗透率（permeability, P），不是电导率；数值越低表示对钒离子的阻挡性越好。
+- 派生值：`6.01×10⁻⁵ ÷ 2.28×10⁻⁷ = 263.596 ≈ 264 倍（约 1/264）`；这是由 E-009 两个原文数值计算的派生比较，不是论文直接给出的倍数；对应约 2.42 个数量级。
 
-### E-010 — 水合质子尺寸与超薄厚度对质子传导的补偿（verified，confidence: medium，evidence_basis: mixed）
+### E-010 — 水合质子尺寸与作者对质子传导的解释（超薄厚度 + 亲水性）（verified，confidence: medium，evidence_basis: mixed）
 
-- 主张：3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度缩短传输路径、弥补小孔对质子传输的不利影响。
+- 主张：3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度与膜的亲水性有助于减轻小孔对质子传输的不利影响。
 - 数值 / 单位：`4.12 Å`
-- 条件：水合质子尺寸为论文转引值；NPBI@HEP 膜厚 1.4 µm；超薄厚度补偿为作者解释，不是对膜内传输路径的直接观测。
+- 条件：水合质子尺寸为论文转引值；NPBI@HEP 膜厚 1.4 µm；亲水性/吸水率高于 Nafion 212（13.62%）。超薄厚度与亲水性的作用均为作者解释，不是对膜内传输路径的直接观测。
 - 来源：S-001（DTLRX6L2），DOI `10.1007/s12209-025-00435-3`
-- 定位：PDF p5 / 印刷 `324`；`text p.324`
-- 原文：`Most importantly, even though the 3.6-Å pores are smaller than hydrated protons (4.12 Å), the ultralow thickness of NPBI@HEP can remedy this negative effect on proton transport. Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP.`
+- 定位（跨段，逐段）：
+  - PDF p5 / 印刷 `324`；`text p.324`：`Most importantly, even though the 3.6-Å pores are smaller than hydrated protons (4.12 Å), the ultralow thickness of NPBI@HEP can remedy this negative effect on proton transport. Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP.`
+  - PDF p5 / 印刷 `324`；`Fig. 5a; text p.324`：`As shown in Fig. 5a, all NPBI porous membranes exhibit much higher water uptakes than that of Nafion 212 (13.62%), indicating that NPBI porous membranes are highly hydrophilic, which can accelerate proton transport.`
 - 证据分层：
   - `E-010a`：3.6 Å 孔小于水合质子（4.12 Å）；`basis=cited_literature_value`；`independent_source_verified=false`。
   - `E-010b`：作者认为超薄厚度缩短质子路径、弥补小孔阻力；`basis=author_interpretation`；`independent_source_verified=false`。
-- 备注：同页还提到 NPBI 膜亲水性高、吸水率高于 Nafion 212（13.62%），可促进质子传输；这也属于作者解释。旁白必须保留“孔小 + 膜薄”双条件，不能把作者解释说成直接观测机制。
+  - `E-010c`：作者认为 NPBI 膜亲水性高、吸水率高于 Nafion 212（13.62%），可能加速质子传输；`basis=author_interpretation`；`independent_source_verified=false`。
+- 备注：旁白必须保留“孔小 + 膜薄 + 亲水性”关系，不能把作者解释说成直接观测机制。
 
 ### E-011 — NPBI@HEP 面积电阻与 Nafion 212 对比（verified，confidence: high，evidence_basis: direct_measurement）
 

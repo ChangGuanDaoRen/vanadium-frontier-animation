@@ -234,25 +234,37 @@
     "notes": "2.28×10⁻⁷ cm²/h 是 VO²⁺ 的渗透率（permeability, P），不是电导率；数值越低表示对钒离子的阻挡性越好。",
     "evidence_basis": "direct_measurement",
     "independent_source_verified": true,
-    "usage_scope": "content_brief_core"
+    "usage_scope": "content_brief_core",
+    "derived_metrics": [
+      {
+        "name": "permeability_ratio_nafion212_to_npbi_hep",
+        "formula": "6.01e-5 / 2.28e-7",
+        "numerator": 6.01e-05,
+        "denominator": 2.28e-07,
+        "computed_value": 263.5964912280702,
+        "rounded_display": "约 264 倍（约 1/264）",
+        "source_evidence_id": "E-009",
+        "note": "派生值，由 E-009 两个原文数值计算；不是论文直接给出的倍数。"
+      }
+    ]
   },
   {
     "evidence_id": "E-010",
-    "topic": "水合质子尺寸与超薄厚度对质子传导的补偿",
-    "claim": "3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度缩短传输路径、弥补小孔对质子传输的不利影响。",
+    "topic": "水合质子尺寸与作者对质子传导的解释（超薄厚度 + 亲水性）",
+    "claim": "3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度与膜的亲水性有助于减轻小孔对质子传输的不利影响。",
     "value": "4.12",
     "unit": "Å",
-    "conditions": "水合质子尺寸引文值 4.12 Å；NPBI@HEP 膜厚 1.4 µm。该机制为作者对面积电阻结果的解释，不是对膜内传输路径的直接观测。",
+    "conditions": "水合质子尺寸引文值 4.12 Å；NPBI@HEP 膜厚 1.4 µm；亲水性/吸水率高于 Nafion 212（13.62%）。超薄厚度与亲水性的作用均为作者解释，不是对膜内传输路径的直接观测。",
     "source_id": "S-001",
     "pdf_page": 5,
     "printed_page": "324",
     "figure_or_table": "text p.324",
-    "original_context": "Most importantly, even though the 3.6-Å pores are smaller than hydrated protons (4.12 Å), the ultralow thickness of NPBI@HEP can remedy this negative effect on proton transport. Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP.",
+    "original_context": "Most importantly, even though the 3.6-Å pores are smaller than hydrated protons (4.12 Å), the ultralow thickness of NPBI@HEP can remedy this negative effect on proton transport. Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP. (p.324) ... all NPBI porous membranes exhibit much higher water uptakes than that of Nafion 212 (13.62%), indicating that NPBI porous membranes are highly hydrophilic, which can accelerate proton transport. (p.324)",
     "source_type": "primary",
     "verification_status": "verified",
     "confidence": "medium",
     "planned_script_line": [],
-    "notes": "E-010a 的 4.12 Å 是论文转引值；E-010b 的“超薄厚度补偿”是作者解释，不是直接观测。旁白必须保留“孔小 + 膜薄”双条件，不能写成“孔径只筛掉钒、放行质子”。",
+    "notes": "E-010a 的 4.12 Å 是论文转引值；E-010b 的“超薄厚度补偿”和 E-010c 的“亲水性促进质子传输”都是作者解释，不是直接观测。旁白必须保留“孔小 + 膜薄 + 亲水性”关系，不能写成“孔径只筛掉钒、放行质子”。",
     "evidence_basis": "mixed",
     "independent_source_verified": false,
     "usage_scope": "content_brief_core",
@@ -280,6 +292,18 @@
           "figure_or_table": "text p.324",
           "original_context": "Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP. These results confirm the positive effect of the low membrane thickness in accelerating ion transport."
         }
+      },
+      {
+        "component_id": "E-010c",
+        "statement": "作者解释：NPBI 多孔膜亲水性高、吸水率高于 Nafion 212（13.62%），可能加速质子传输。",
+        "basis": "author_interpretation",
+        "independent_source_verified": false,
+        "source_location": {
+          "pdf_page": 5,
+          "printed_page": "324",
+          "figure_or_table": "text p.324; Fig. 5a",
+          "original_context": "As shown in Fig. 5a, all NPBI porous membranes exhibit much higher water uptakes than that of Nafion 212 (13.62%), indicating that NPBI porous membranes are highly hydrophilic, which can accelerate proton transport."
+        }
       }
     ],
     "source_locations": [
@@ -288,6 +312,12 @@
         "printed_page": "324",
         "figure_or_table": "text p.324",
         "original_context": "Most importantly, even though the 3.6-Å pores are smaller than hydrated protons (4.12 Å), the ultralow thickness of NPBI@HEP can remedy this negative effect on proton transport. Fast proton transport can also be realized across the 1.4-μm-thick NPBI@HEP."
+      },
+      {
+        "pdf_page": 5,
+        "printed_page": "324",
+        "figure_or_table": "Fig. 5a; text p.324",
+        "original_context": "As shown in Fig. 5a, all NPBI porous membranes exhibit much higher water uptakes than that of Nafion 212 (13.62%), indicating that NPBI porous membranes are highly hydrophilic, which can accelerate proton transport."
       }
     ]
   },

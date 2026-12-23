@@ -87,7 +87,7 @@
 
 - **E-013 重新定性**：`RYNSZHCP` PDF p3 的 0.6/0.3 nm 表述确实存在，已核对原文；其参考文献 [43] Yang et al. 2014（DOI `10.1016/j.memsci.2013.08.048`）与 [44] Liu et al. 2017（DOI `10.1002/celc.201700244`）均不在 Zotero 库，无法独立核验原始数值。E-013 现在否决的是“把该一般性尺寸对比直接用于解释 NPBI@HEP 特定机制”的推论（`rejected_object=inference_not_statement`），不是否决综述陈述本身；`source_statement_verified=true`，`independent_source_verified=false`，`usage_scope=not_applicable_to_npbi_specific_mechanism`。
 - **E-008 分层**：`E-008a` 是 WAXS 峰推算 3.6 Å 的 `direct_measurement`；`E-008b` 是水合钒离子 >8.1 Å 的 `cited_literature_value`，`independent_source_verified=false`。
-- **E-010 分层**：`E-010a` 是水合质子 4.12 Å 的 `cited_literature_value`；`E-010b` 是“超薄厚度补偿小孔阻力”的 `author_interpretation`，`independent_source_verified=false`。
+- **E-010 分层**：`E-010a` 是水合质子 4.12 Å 的 `cited_literature_value`；`E-010b` 是“超薄厚度补偿小孔阻力”的 `author_interpretation`；`E-010c` 是“亲水性/吸水率促进质子传输”的 `author_interpretation`；三条均 `independent_source_verified=false`（引用/解释，不是独立验证）。
 - **E-011 / E-012 跨页定位**：E-011 增加 PDF p5、p6、p7 三处 `source_locations`（0.015 Ω·cm²、Nafion 0.08 Ω·cm²、约低 5 倍）；E-012 增加 PDF p1 摘要与 p7 Fig. 7 两处 `source_locations`（CE/EE、500 圈）。
 - **检查脚本统计口径**：`usable_for_content` 改为按内容基线实际引用的 unique verified 计算（`claim_referenced_verified`），不再直接取整个 verified 数组长度；并新增 `verified_total`、`pending_total`、`rejected_total`、`unused_verified`。
 - **实际验收**：2026-12-23 运行 `python tools/check_evidence.py` 返回 PASS；`verified_total=12`、`pending_total=0`、`rejected_total=1`、`claim_referenced_verified=12`、`usable_for_content=12`。详见 `docs/04-m1-acceptance.md`。
