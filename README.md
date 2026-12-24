@@ -2,7 +2,7 @@
 
 大学化学课堂 d 区元素科普短片：以 2025 年 **NPBI@HEP 超薄多孔膜** 为锚点，讲清全钒液流电池隔膜“抑制钒离子交叉 vs 保持质子传导”的权衡。1920×1080 / 30 fps，片长 86.533 s（2596 帧），单人旁白（Fish Audio 网页版 · 熊大音色 · S3 Pro 模型），无背景音乐，画面全部由 Canvas 2D 代码逐帧生成。
 
-- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 **`v1.0.1`**（版本唯一来源：`data/release.json`）
+- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 **`v1.0.2`**（版本唯一来源：`data/release.json`）
 - 最终状态：**COMPLETE WITH WARNINGS — AUDIO HUMAN REVIEW PENDING**（见 `docs/17-m10-release-and-acceptance-report.md`；M9 报告 `docs/12-m9-release-report.md` 保留历史原貌）
 
 ## 交付物
@@ -10,7 +10,7 @@
 | 交付物 | 位置 | 说明 |
 |---|---|---|
 | 正式成片 MP4 | `dist/vanadium-frontier-animation.mp4` | 1920×1080 / 30 fps / H.264 yuv420p (tv, bt709) / AAC 48 kHz mono / `+faststart`；含完整旁白 |
-| 发布 ZIP（当前） | `dist/release/vanadium-frontier-animation-v1.0.1.zip` | 课堂携带用：MP4 + SRT + WAV + index.html + REFERENCES.txt + CLASSROOM-HANDOUT.pdf + QUALITY-NOTES.txt + README.txt + SHA256SUMS.txt；v1.0.0 ZIP 保留在 `dist/release/` 作历史/回退 |
+| 发布 ZIP（当前） | `dist/release/vanadium-frontier-animation-v1.0.2.zip` | 课堂携带用：MP4 + SRT + WAV + index.html + REFERENCES.txt + CLASSROOM-HANDOUT.pdf + QUALITY-NOTES.txt + README.txt + SHA256SUMS.txt；v1.0.0 与 v1.0.1 ZIP 保留在 `dist/release/` 作历史/回退 |
 | 旁白母版 WAV | `dist/audio/vanadium_voiceover_48k_mono.wav` | 48 kHz / 单声道 / PCM s16le / 86.5333 s |
 | 逐句 WAV | `dist/audio/lines/L01_48k.wav` … `L13_48k.wav` | 13 条 48 kHz 单声道（TTS 原始 MP3 在 `temp/m4/raw/`） |
 | 独立字幕 SRT | `dist/vanadium-frontier-animation.srt` | 13 条，对应每句旁白真实起止时间（不烧录） |
@@ -100,7 +100,7 @@ node tools/asset-live-check.mjs index.html
 ## 已知限制（请知悉）
 
 1. 原始旁白语速偏快：13 条语音平均 4.50 字/秒，L08–L13 六句 4.72–5.05 字/秒，超过 4.5 字/秒课堂硬上限；M9 只通过加长句间停顿（0.8–1.4 s，共 13.2 s）把含停顿的整体呈现节奏调到 ≈3.80 字/秒，未改变发音速度。
-2. 14 个口播术语的发音**尚未人工听检**（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`（`AUDIO HUMAN REVIEW PENDING`）；请用 `tools/audio-review.html` 本地工作台（`python tools/audio_review_server.py`）逐句听完并保存，再执行 `python tools/apply_audio_review.py --apply`。
+2. 14 个口播术语的发音**尚未人工听检**（M11 工作台已支持“保存当前进度”分批听检；`python tools/audio_review_server.py` → http://127.0.0.1:8765/ → 保存 → `python tools/apply_audio_review.py --apply` → `python tools/check_release_state.py`）（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`（`AUDIO HUMAN REVIEW PENDING`）；请用 `tools/audio-review.html` 本地工作台（`python tools/audio_review_server.py`）逐句听完并保存，再执行 `python tools/apply_audio_review.py --apply`。
 3. 3 个仅屏幕显示的术语（`cm²/h`、`CE`、`2.28×10⁻⁷`）不口播，已标 `not_spoken`。
 
 ## 许可与用途

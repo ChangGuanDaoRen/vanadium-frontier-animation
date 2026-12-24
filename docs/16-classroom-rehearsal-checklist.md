@@ -2,7 +2,8 @@
 
 - 日期：2026-12-24
 - 用途：正式上课前在真实教室完成；Pi 只能提供清单与校验工具，**不能**代替真实投影与音响测试。
-- 正式播放文件：`dist/vanadium-frontier-animation.mp4`（或发布包 `vanadium-frontier-animation-v1.0.1.zip` 解压后的同名文件）
+- 正式播放文件：`dist/vanadium-frontier-animation.mp4`（或发布包 `vanadium-frontier-animation-v1.0.2.zip` 解压后的同名文件）
+- 电脑端自动预检（可选，先跑一遍）：`python tools/classroom_preflight.py` —— 只检查文件/哈希/规格/ZIP；**通过不等于真实教室测试通过**。
 - 打印讲义：`dist/handout/classroom-handout.pdf`
 
 ## 0. 课前（办公室，5 分钟）
@@ -10,6 +11,7 @@
 - [ ] MP4 存在且能播放：`vanadium-frontier-animation.mp4`
 - [ ] SHA-256 与发布包 `SHA256SUMS.txt` 一致（PowerShell：`Get-FileHash .\vanadium-frontier-animation.mp4 -Algorithm SHA256`）
 - [ ] 文件时长显示 86.5 s（1 分 26 秒），分辨率 1920×1080，帧率 30 fps
+- [ ] 已运行 `python tools/classroom_preflight.py` 并看到 `AUTOMATED PREFLIGHT: PASS`（仍须现场按本清单实测投影与音响）
 - [ ] 播放器默认速度 1.0×（不要倍速）
 - [ ] 旁白 WAV 可直接试听：`audio/vanadium_voiceover_48k_mono.wav`
 - [ ] 讲义 PDF 可打开且为 A4 单页，按需打印 1 份/人

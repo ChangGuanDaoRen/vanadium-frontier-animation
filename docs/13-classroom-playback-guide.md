@@ -3,7 +3,7 @@
 - 日期：2026-12-24
 - 适用：大学化学课堂投影（1920×1080，16:9）
 - 成片：`dist/vanadium-frontier-animation.mp4`，片长 86.533 s，2596 帧 @ 30 fps，含熊大音色完整旁白（无背景音乐、不烧录字幕）
-- 当前发布版本：**v1.0.1**（`data/release.json`）；发布包 `dist/release/vanadium-frontier-animation-v1.0.1.zip` 额外包含 `REFERENCES.txt`、`CLASSROOM-HANDOUT.pdf`、`QUALITY-NOTES.txt`。现场逐项核对请用 `docs/16-classroom-rehearsal-checklist.md`。
+- 当前发布版本：**v1.0.2**（`data/release.json`）；发布包 `dist/release/vanadium-frontier-animation-v1.0.2.zip` 额外包含 `REFERENCES.txt`、`CLASSROOM-HANDOUT.pdf`、`QUALITY-NOTES.txt`（v1.0.2 相对 v1.0.1 仅补全 MP4 的 BT.709 色彩标签，未重新编码，画面与声音不变）。现场逐项核对请用 `docs/16-classroom-rehearsal-checklist.md`；课前可先跑 `python tools/classroom_preflight.py` 做电脑端自动预检（不等于真实教室试播通过）。
 
 ## 1. 正式播放方式（课堂请用 MP4）
 

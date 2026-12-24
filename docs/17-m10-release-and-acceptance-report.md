@@ -182,3 +182,29 @@ VALIDATION: PASS (with warnings)
 - 工程完成：听检工作台 + review JSON 校验 + check_audio 状态机 + 15 个单元测试 + 引用文件 + 一页讲义（HTML/PDF）+ 统一版本（v1.0.1）+ ZIP 校验 + 排练清单 + 全套文档；`validate_all.py` 全部检查通过（布局检查 CLEAN）。
 - 未完成（只能人做）：14 个口播术语的真人听检；真实教室投影与音响测试。
 - 保留警告：W1 原始语音语速（4.50 字/秒，六句超 4.5）。
+
+
+---
+
+## M11 审核勘误（2026-12-24 追加；原表保留不改写历史）
+
+**问题**：§13 的“与 M9 基线”一列把 `index.html`、MP4、母版 WAV、SRT、`timeline.json`、`storyboard.json`、
+`pacing.json`、`v1.0.0.zip` 标成“变化/新增”，但表内 hash 与 M9 发布报告（`docs/12-m9-release-report.md` §19）记录的
+M9 正式 hash 完全相同。**原因**：M10 生成该表时误把 `temp/m9-baseline/SHA256SUMS.txt`（M9 开始前保存的 M8 `dist` 清单，
+含 `dist/` 前缀与 M8 时期哈希）当作 M9 基线；且 M9 自身在 M8 基础上更新过这些文件，导致比较对象错位。
+**正确基线**应以 `docs/12-m9-release-report.md` §19 的 M9 正式 hash（同 `temp/m9-baseline/SHA256SUMS.pre-m11.txt` 的 M9 记录）为准。
+
+| 文件 | §13 原标注 | M9 正式 hash（docs/12 §19） | M10 实际 hash | 实际关系 |
+|---|---|---|---|---|
+| `index.html` | 变化 | `7f2dce4005171a5b7e16692adc5b68ed0669284eb50084c7c0e6a15ce3c2a827` | `7f2dce4005171a5b7e16692adc5b68ed0669284eb50084c7c0e6a15ce3c2a827` | **一致 / unchanged** |
+| `dist/vanadium-frontier-animation.mp4` | 变化 | `8fe58f1a270896e803fa35d3b162fee1c560345535bc8df65fbfcb6426f6c63a` | 同左 | **一致 / unchanged**（M10 时；M11 仅容器元数据重封装，见 docs/18） |
+| `dist/audio/vanadium_voiceover_48k_mono.wav` | 变化 | `57b3c352389ddbcd55f2494f95c5ba61aef2304bc71e8bc12f6e82d73605799a` | 同左 | **一致 / unchanged** |
+| `dist/vanadium-frontier-animation.srt` | 变化 | `0421228b4eddc8e706819d598e4310a79b20ca80e82217d7de76cb9b892d1d91` | 同左 | **一致 / unchanged** |
+| `data/timeline.json` | 变化 | `43f49f14205d0b77a02f7089a26fabc793818aaf6299ccec94da984e44ad3d0c` | 同左 | **一致 / unchanged** |
+| `data/storyboard.json` | 变化 | `6008c7a3b9fdedcfd9d5de76479f0264ed047622f8bf7d4857e494345ca5d425` | 同左 | **一致 / unchanged** |
+| `data/pacing.json` | 新增/本轮生成 | `5e8ccc70dde97279faea2fb3de9bc62685aa1c4669f205156409f086d40c199e` | 同左 | **一致 / unchanged**（M9 已引入） |
+| `dist/release/vanadium-frontier-animation-v1.0.0.zip` | 新增/本轮生成 | `03f004e4bfc30cf52f67698a0a2deda9140152330f6108d57f32c5def64ad99b` | 同左 | **一致 / unchanged**（M9 产物，M10 未改） |
+| `dist/handout/classroom-handout.html` / `.pdf` / `v1.0.1.zip` | 新增/本轮生成 | （M9 不存在） | 见 §19 | **新增 / added**（M10 新增，正确） |
+
+修正后结论：M10 的正式媒体资产与 M9 **逐字节一致**（M9 §13 该结论本身成立）；仅讲义 HTML/PDF 与 v1.0.1 ZIP 为 M10 新增。
+重新计算时间：2026-12-24（M11 执行时用 `sha256sum` 逐文件重算）。
