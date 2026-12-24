@@ -14,15 +14,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import shutil
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_state  # noqa: E402
 import check_final_assets as cfa  # noqa: E402
+import release_zip  # noqa: E402
+import quality_metrics  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -120,28 +120,28 @@ def main() -> int:
         if "10.1007/s12209-025-00435-3" not in r or "S-004" in r:
             errors.append("REFERENCES.txt content check failed")
 
-    # zip integrity: CRC + extract verify
+    # zip integrity: shared release_zip contract, in memory (no extractall)
     if zip_path.exists():
-        ex = ROOT / "temp" / "m11-preflight-zip"
-        if ex.exists():
-            shutil.rmtree(ex)
-        ex.mkdir(parents=True)
-        with zipfile.ZipFile(zip_path) as z:
-            if z.testzip() is not None:
-                errors.append("zip CRC failure")
-            names = z.namelist()
-            root_dir = release.get("zip_root", f"vanadium-frontier-animation-{version}")
-            need = [f"{root_dir}/{n}" for n in ("README.txt", "vanadium-frontier-animation.mp4", "vanadium-frontier-animation.srt",
-                                                "index.html", "REFERENCES.txt", "CLASSROOM-HANDOUT.pdf", "QUALITY-NOTES.txt",
-                                                "audio/vanadium_voiceover_48k_mono.wav", "SHA256SUMS.txt")]
-            for n in need:
-                if n not in names:
-                    errors.append(f"zip missing {n}")
-            z.extractall(ex)
-        rd = (ex / root_dir / "README.txt").read_text(encoding="utf-8") if (ex / root_dir / "README.txt").exists() else ""
-        if version not in rd:
-            errors.append("zip README does not mention release version")
-        info["zip_entries"] = len(names)
+        sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+        pron = json.loads((ROOT / "data" / "pronunciation.json").read_text(encoding="utf-8"))
+        metrics = quality_metrics.compute_files(ROOT)
+        src_map = {
+            "README.txt": ROOT / "tools" / "release_readme.txt",
+            "vanadium-frontier-animation.mp4": mp4,
+            "vanadium-frontier-animation.srt": srt,
+            "index.html": html,
+            "REFERENCES.txt": refs,
+            "CLASSROOM-HANDOUT.pdf": pdf,
+            "audio/vanadium_voiceover_48k_mono.wav": wav,
+        }
+        expected_hashes = {rel: sha(src) for rel, src in src_map.items() if src.exists()}
+        zres = release_zip.validate_release_zip(zip_path, release, sources=sources,
+                                                expected_hashes=expected_hashes, pron=pron, metrics=metrics)
+        info["zip_entries"] = zres["entries"]
+        info["zip_crc_ok"] = zres["crc_ok"]
+        info["zip_sums_ok"] = zres.get("sums_ok")
+        for e in zres["errors"]:
+            errors.append(f"zip: {e}")
 
     # derived state
     d = release_state.derive()
@@ -153,6 +153,23 @@ def main() -> int:
     if d["derived_release_status"] != release.get("release_status"):
         errors.append("release.json release_status is stale (run tools/update_release_status.py --apply)")
 
+    audio_map = {
+        "ALL_PASS": "ALL PASS" if d["derived_audio_review_status"] == "ALL_VERIFIED" else "ALL PASS (apply pending)",
+        "READY_TO_APPLY": "ALL REVIEWED - UNCERTAIN (NOT ALL PASS)",
+        "REVIEW_REQUIRED": "REVIEW REQUIRED",
+        "DRAFT": "PENDING",
+    }
+    audio_display = audio_map.get(d["audio_overall"], d["audio_overall"])
+    hw_raw = str(release.get("classroom_hardware_test_status", "PENDING"))
+    hw_record = release.get("classroom_hardware_test_record", "")
+    if hw_raw == "passed" and hw_record and (ROOT / hw_record).exists():
+        hw_display = "PASSED"
+    else:
+        hw_display = "PENDING"
+    rate_warn = "PRESENT" if any(w.startswith("W1:") for w in d["warnings"]) else "NONE"
+    info["audio_overall"] = d["audio_overall"]
+    info["release_status"] = d["derived_release_status"]
+
     print("PASS" if not errors else "FAIL")
     for k, v in info.items():
         print(f"{k}={v}")
@@ -160,10 +177,14 @@ def main() -> int:
         print("ERROR", e)
     print()
     print("AUTOMATED PREFLIGHT:", "PASS" if not errors else "FAIL")
-    print("CLASSROOM HARDWARE TEST: PENDING — 自动预检通过 ≠ 真实教室投影/音响测试通过")
-    if d["audio_overall"] == "PENDING":
-        print("AUDIO HUMAN REVIEW: PENDING — 14 个口播术语尚未人工听检（见 docs/12-audio-listening-guide.md）")
-    print("现场请按 docs/16-classroom-rehearsal-checklist.md 在真实教室完成投影、音响、后排音量与全屏检查。")
+    print(f"RELEASE PACKAGE: {version}")
+    print(f"AUDIO HUMAN REVIEW: {audio_display}")
+    print(f"CLASSROOM HARDWARE TEST: {hw_display}")
+    print(f"ORIGINAL SPEECH RATE WARNING: {rate_warn}")
+    if audio_display == "PENDING":
+        print("  -> 14 个口播术语尚未经人工听检（见 docs/20-human-acceptance-runbook.md）")
+    if hw_display == "PENDING":
+        print("  -> 自动预检通过 ≠ 真实教室投影/音响测试通过；请按 docs/16-classroom-rehearsal-checklist.md 现场检查")
     return 0 if not errors else 1
 
 

@@ -14,25 +14,37 @@ Payload (per data/release.json):
   <root>/audio/vanadium_voiceover_48k_mono.wav
   <root>/SHA256SUMS.txt              (sha256 of the payload files, relative to <root>)
 
-Verification after writing: CRC (testzip), no absolute/`..` arcnames, exact entry count, no forbidden
-extensions (mp3/py/js/git/png...), extract to temp/m10-zip-check/ and compare SHA-256 per file.
-No new dependencies (zipfile + hashlib only).
+Transactional release build (M12):
+  1. build a candidate ZIP at a unique temp path in the output directory (same filesystem);
+  2. fully validate the candidate (tools/release_zip.py: metadata/path/symlink/forbidden checks before
+     reading data; CRC; internal SHA256SUMS; source parity; version / README / REFERENCES / QUALITY-NOTES),
+     in memory — no extractall, no filesystem extraction;
+  3. only if ALL checks pass, promote atomically (os.replace) and re-verify the official ZIP.
+
+Existing output protection: if the official ZIP exists with different content, the default is to REFUSE
+to overwrite (`REFUSE TO OVERWRITE EXISTING RELEASE`); rebuilding the same version requires the explicit
+`--replace-existing` flag (old ZIP backed up under temp/m12-replace-backups/ first). Identical rebuilds are
+reported as NO-OP / IDENTICAL and leave the official ZIP untouched.
+No new dependencies (zipfile + hashlib + stdlib only).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quality_metrics  # noqa: E402
+import release_zip  # noqa: E402
 ZIP_DATE = (2026, 12, 24, 0, 0, 0)  # fixed timestamp for reproducible archives
-FORBIDDEN_SUFFIX = {".mp3", ".py", ".js", ".mjs", ".ts", ".png", ".jpg", ".jpeg", ".git", ".log", ".tmp"}
+FORBIDDEN_SUFFIX = release_zip.FORBIDDEN_SUFFIX
 
 
 def sha_bytes(b: bytes) -> str:
@@ -129,9 +141,33 @@ def build_zipinfo(name: str, comp: int) -> zipfile.ZipInfo:
     return zi
 
 
+def build_candidate(out: Path, payload: list[tuple[str, str, bytes, int]], root_name: str) -> Path:
+    """Write the candidate ZIP to a unique temp path next to the official output."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{out.name}.", suffix=".candidate.tmp", dir=str(out.parent))
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(tmp, "w") as z:
+            for arc, _, data, comp in payload:
+                z.writestr(build_zipinfo(f"{root_name}/{arc}", comp), data)
+            sums = "\n".join(f"{sha_bytes(data)}  {arc}" for arc, _, data, _ in payload) + "\n"
+            z.writestr(build_zipinfo(f"{root_name}/SHA256SUMS.txt", zipfile.ZIP_DEFLATED), sums)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    return tmp
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", default="")
+    ap.add_argument("--replace-existing", action="store_true",
+                    help="explicitly allow replacing an existing official ZIP with different content (backs up old first)")
+    ap.add_argument("--out", default="", help="candidate-only verification output path (must NOT be the official release zip unless testing in temp)")
     args = ap.parse_args()
     release = json.loads((ROOT / "data" / "release.json").read_text(encoding="utf-8"))
     version = args.version or release["release_version"]
@@ -143,6 +179,8 @@ def main() -> int:
     pron = json.loads((ROOT / "data" / "pronunciation.json").read_text(encoding="utf-8"))
     tl = json.loads((ROOT / "data" / "timeline.json").read_text(encoding="utf-8"))
     pacing = json.loads((ROOT / "data" / "pacing.json").read_text(encoding="utf-8"))
+    sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+    metrics = quality_metrics.compute(ROOT / "data" / "script.json", tl, pacing, pron)
 
     payload: list[tuple[str, str, bytes, int]] = []  # (arcname, source label, data, comp)
 
@@ -162,95 +200,88 @@ def main() -> int:
     qn = quality_notes(release, pron, tl, pacing)
     payload.append(("QUALITY-NOTES.txt", "(generated)", qn.encode("utf-8"), zipfile.ZIP_DEFLATED))
 
-    # ---- pre-checks ----
+    # ---- pre-build payload checks ----
     arc_names = [a for a, _, _, _ in payload]
-    if len(arc_names) != len(set(arc_names)):
-        print("FAIL: duplicate arcnames", arc_names); return 1
+    if len(arc_names) != len(set(arc_names)) or len({a.lower() for a in arc_names}) != len(arc_names):
+        print("FAIL: duplicate/case-colliding arcnames", arc_names); return 1
     for a in arc_names:
-        if a.startswith("/") or a.startswith("\\") or ".." in a.split("/") or ":" in a:
+        if a.startswith("/") or a.startswith("\\") or ".." in a.split("/") or ":" in a or "\\" in a or "//" in a:
             print("FAIL: unsafe arcname", a); return 1
-        suf = Path(a).suffix.lower()
-        if suf in FORBIDDEN_SUFFIX:
+        if Path(a).suffix.lower() in FORBIDDEN_SUFFIX:
             print("FAIL: forbidden file type in payload", a); return 1
-        if a.startswith(".git") or "node_modules" in a:
+        if a.startswith(".") or ".git" in a.lower() or "node_modules" in a.lower():
             print("FAIL: forbidden path in payload", a); return 1
-    sums = "\n".join(f"{sha_bytes(data)}  {arc}" for arc, _, data, _ in payload) + "\n"
+    if sorted(arc_names + ["SHA256SUMS.txt"]) != sorted(release_zip.EXPECTED_MEMBERS):
+        print("FAIL: payload does not match release contract members"); return 1
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp_out = out.with_name(out.name + ".tmp")
-    if tmp_out.exists():
-        tmp_out.unlink()
-    with zipfile.ZipFile(tmp_out, "w") as z:
-        for arc, _, data, comp in payload:
-            z.writestr(build_zipinfo(f"{root_name}/{arc}", comp), data)
-        z.writestr(build_zipinfo(f"{root_name}/SHA256SUMS.txt", zipfile.ZIP_DEFLATED), sums)
-    # validate temp zip before replacing the previous release zip
-    with zipfile.ZipFile(tmp_out, "r") as _z:
-        if _z.testzip() is not None:
-            tmp_out.unlink()
-            print("FAIL: temp zip CRC failure; previous zip left untouched")
+    expected_hashes = {arc: sha_bytes(data) for arc, _, data, _ in payload}
+    candidate = build_candidate(out, payload, root_name)
+    try:
+        # ---- full validation BEFORE touching the official ZIP ----
+        check = release_zip.validate_release_zip(
+            candidate, release, sources=sources, expected_hashes=expected_hashes,
+            pron=pron, metrics=metrics, check_zip_filename=False)
+        if not check["ok"]:
+            print("FAIL: candidate ZIP failed validation; official release ZIP untouched")
+            print(f"candidate={candidate}")
+            for e in check["errors"][:60]:
+                print("ERROR", e)
             return 1
-    tmp_out.replace(out)
 
-    # ---- post-checks: CRC, entries, extract, compare ----
-    errors: list[str] = []
-    extract_dir = ROOT / "temp" / "m10-zip-check"
-    if extract_dir.exists():
-        shutil.rmtree(extract_dir)
-    extract_dir.mkdir(parents=True)
-    expected_entries = len(payload) + 1
-    with zipfile.ZipFile(out, "r") as z:
-        bad = z.testzip()
-        if bad is not None:
-            errors.append(f"CRC failure: {bad}")
-        names = z.namelist()
-        if len(names) != expected_entries:
-            errors.append(f"entry count {len(names)} != {expected_entries}")
-        for n in names:
-            if n.startswith("/") or ".." in n.split("/"):
-                errors.append(f"unsafe entry {n}")
-            if Path(n).suffix.lower() in FORBIDDEN_SUFFIX:
-                errors.append(f"forbidden entry {n}")
-        z.extractall(extract_dir)
-    er = extract_dir / root_name
-    for arc, src_label, data, _ in payload:
-        ex = er / arc
-        if not ex.exists():
-            errors.append(f"extracted missing {arc}"); continue
-        if sha_bytes(ex.read_bytes()) != sha_bytes(data):
-            errors.append(f"extracted hash mismatch {arc}")
-    if (er / "SHA256SUMS.txt").read_text(encoding="utf-8") != sums:
-        errors.append("SHA256SUMS.txt mismatch after extraction")
-    # content markers
-    rd = (er / "README.txt").read_text(encoding="utf-8")
-    if version not in rd:
-        errors.append("README.txt does not mention release version")
-    refs = (er / "REFERENCES.txt").read_text(encoding="utf-8")
-    srcs = {s["source_id"]: s for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))}
-    for sid in ("S-001", "S-002", "S-003"):
-        if sid not in refs:
-            errors.append(f"REFERENCES.txt missing {sid}")
-        elif srcs[sid]["doi"] not in refs:
-            errors.append(f"REFERENCES.txt DOI for {sid} does not match sources.json")
-        elif srcs[sid]["title"] not in refs:
-            errors.append(f"REFERENCES.txt title for {sid} does not match sources.json")
-    if "S-004" in refs:
-        errors.append("S-004 (unverified) must not appear in REFERENCES.txt")
-    qtxt = (er / "QUALITY-NOTES.txt").read_text(encoding="utf-8")
-    for needle in ("4.50", "3.80", "13.2", "PENDING" if any(t.get("tts_verification_status") == "pending_audio_test" for t in pron) else "ALL VERIFIED"):
-        if needle not in qtxt:
-            errors.append(f"QUALITY-NOTES.txt missing {needle}")
+        new_sha = release_zip.sha256_file(candidate)
+        # ---- existing official ZIP protection ----
+        if out.exists():
+            old_sha = release_zip.sha256_file(out)
+            if old_sha == new_sha:
+                print("PASS")
+                print(f"NO-OP / IDENTICAL: official ZIP already matches candidate (sha256={new_sha})")
+                print(f"version={version} zip={out} entries={check['entries']}")
+                return 0
+            if not args.replace_existing:
+                print("FAIL")
+                print("REFUSE TO OVERWRITE EXISTING RELEASE")
+                print(f"official={out} sha256={old_sha}")
+                print(f"candidate sha256={new_sha}")
+                print("Existing official release ZIP differs from the candidate; bump release_version for a new release")
+                print("or pass --replace-existing explicitly (creates a backup first).")
+                return 1
+            backup_dir = ROOT / "temp" / "m12-replace-backups"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            backup = backup_dir / f"{out.name}.{old_sha[:12]}.bak"
+            if not backup.exists():
+                shutil.copy2(out, backup)
+            if release_zip.sha256_file(backup) != old_sha:
+                print("FAIL: backup verification failed; official ZIP untouched"); return 1
+            print(f"backup saved: {backup}")
+            os.replace(candidate, out)
+            candidate = None
+        else:
+            os.replace(candidate, out)
+            candidate = None
 
-    zip_sha = sha_file(out)
-    print("PASS" if not errors else "FAIL")
-    print(f"version={version} zip={out}")
-    print(f"zip_size_bytes={out.stat().st_size} zip_size_mb={out.stat().st_size/1048576:.2f} zip_sha256={zip_sha}")
-    print(f"entries={len(names)} payload={len(payload)}+SHA256SUMS")
-    for n in names:
-        print(" ", n)
-    for e in errors:
-        print("ERROR", e)
-    return 0 if not errors else 1
+        # ---- post-promotion verification ----
+        final = release_zip.validate_release_zip(out, release, sources=sources, expected_hashes=expected_hashes,
+                                                 pron=pron, metrics=metrics)
+        final_sha = release_zip.sha256_file(out) if out.exists() else ""
+        if not final["ok"] or final_sha != new_sha:
+            print("FAIL: post-promotion verification failed")
+            for e in final["errors"][:40]:
+                print("ERROR", e)
+            return 1
+
+        print("PASS")
+        print(f"version={version} zip={out}")
+        print(f"zip_size_bytes={out.stat().st_size} zip_size_mb={out.stat().st_size/1048576:.2f} zip_sha256={final_sha}")
+        print(f"entries={final['entries']} payload={len(payload)}+SHA256SUMS crc_ok={final['crc_ok']} sums_ok={final.get('sums_ok')}")
+        for n in final["names"]:
+            print(" ", n)
+        return 0
+    finally:
+        if candidate is not None and Path(candidate).exists():
+            try:
+                Path(candidate).unlink()
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":

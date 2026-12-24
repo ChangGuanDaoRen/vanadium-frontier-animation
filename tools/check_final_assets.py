@@ -12,8 +12,11 @@ import re
 import subprocess
 import sys
 import wave
-import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_zip  # noqa: E402
+import quality_metrics  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "index.html"
@@ -35,15 +38,18 @@ REQUIRED_FILES = [
     "README.md", "docs/12-audio-listening-guide.md", "docs/13-classroom-playback-guide.md",
     "docs/14-reference-and-evidence-sheet.md", "docs/15-classroom-one-page-handout.md",
     "docs/16-classroom-rehearsal-checklist.md", "docs/17-m10-release-and-acceptance-report.md",
-    "docs/18-m11-final-acceptance-hardening-report.md",
+    "docs/18-m11-final-acceptance-hardening-report.md", "docs/20-human-acceptance-runbook.md",
+    "docs/21-m12-release-integrity-and-final-handoff-report.md",
     "docs/11-production-qa-report.md", "docs/12-m9-release-report.md",
     "reports/m10-baseline-audit.md", "data/release.json", "data/audio-review-manifest.json",
     "tools/audio-review.html", "tools/audio_review_server.py", "tools/apply_audio_review.py",
     "tools/audio_review_lib.py", "tools/quality_metrics.py", "tools/release_state.py",
     "tools/update_release_status.py", "tools/check_release_state.py", "tools/classroom_preflight.py",
-    "tools/release_readme.txt", "tools/release_REFERENCES.txt",
+    "tools/release_readme.txt", "tools/release_REFERENCES.txt", "tools/release_zip.py",
+    "tools/final_probe_check.mjs", "tools/test_audio_review_browser.mjs", "tools/test_render_color_metadata.mjs",
     "tests/test_audio_review.py", "tests/test_audio_review_server.py",
     "tests/test_handout_evidence.py", "tests/test_quality_metrics.py", "tests/test_release_assets.py",
+    "tests/test_release_zip.py", "tests/test_release_transaction.py", "tests/test_release_state_atomic.py",
 ]
 
 STATIC_RULES = [
@@ -229,38 +235,29 @@ def main() -> int:
         if version and version not in (ROOT / "tools/release_readme.txt").read_text(encoding="utf-8"):
             errors.append("release_readme.txt does not mention current release version")
 
-    # release zip
+    # release zip (single shared validation contract: tools/release_zip.py; no extraction)
     zip_ok = zip_path.exists()
     stats["zip_present"] = zip_ok
     if zip_ok:
-        root_name = release.get("zip_root", f"vanadium-frontier-animation-{version}")
-        expected = {
-            f"{root_name}/README.txt": ROOT / "tools/release_readme.txt",
-            f"{root_name}/vanadium-frontier-animation.mp4": MP4,
-            f"{root_name}/vanadium-frontier-animation.srt": SRT,
-            f"{root_name}/index.html": HTML,
-            f"{root_name}/REFERENCES.txt": REFERENCES_TXT,
-            f"{root_name}/CLASSROOM-HANDOUT.pdf": HANDOUT_PDF,
-            f"{root_name}/audio/vanadium_voiceover_48k_mono.wav": WAV,
+        sources = json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
+        pron = json.loads((ROOT / "data" / "pronunciation.json").read_text(encoding="utf-8"))
+        metrics = quality_metrics.compute_files(ROOT)
+        src_map = {
+            "README.txt": ROOT / "tools" / "release_readme.txt",
+            "vanadium-frontier-animation.mp4": MP4,
+            "vanadium-frontier-animation.srt": SRT,
+            "index.html": HTML,
+            "REFERENCES.txt": REFERENCES_TXT,
+            "CLASSROOM-HANDOUT.pdf": HANDOUT_PDF,
+            "audio/vanadium_voiceover_48k_mono.wav": WAV,
         }
-        with zipfile.ZipFile(zip_path, "r") as z:
-            if z.testzip() is not None:
-                errors.append("zip CRC failure")
-            names = z.namelist()
-            for arc, src in expected.items():
-                if arc not in names:
-                    errors.append(f"zip missing entry {arc}"); continue
-                if src.exists() and hashlib.sha256(z.read(arc)).hexdigest() != sha(src):
-                    errors.append(f"zip entry hash mismatch {arc}")
-            if f"{root_name}/QUALITY-NOTES.txt" not in names:
-                errors.append("zip missing QUALITY-NOTES.txt")
-            if f"{root_name}/SHA256SUMS.txt" not in names:
-                errors.append("zip missing SHA256SUMS.txt")
-            bad_suffix = [n for n in names if Path(n).suffix.lower() in {".mp3", ".py", ".js", ".png", ".jpg", ".log"}]
-            if bad_suffix:
-                errors.append(f"zip contains forbidden files: {bad_suffix}")
-            if len(names) != 9:
-                errors.append(f"zip entry count {len(names)} != 9")
+        expected_hashes = {rel: sha(src) for rel, src in src_map.items() if src.exists()}
+        zres = release_zip.validate_release_zip(zip_path, release, sources=sources, expected_hashes=expected_hashes,
+                                                pron=pron, metrics=metrics)
+        stats["zip_entries"] = zres["entries"]
+        stats["zip_crc_ok"] = zres["crc_ok"]
+        stats["zip_sums_ok"] = zres.get("sums_ok")
+        errors.extend(zres["errors"])
         stats["zip_size_mb"] = round(zip_path.stat().st_size / 1048576, 2)
         stats["zip_sha256"] = sha(zip_path)
         manifest.append((release.get("zip_path", "dist/release/" + zip_path.name), sha(zip_path)))
@@ -274,9 +271,18 @@ def main() -> int:
     else:
         errors.append(f"missing release zip {zip_path}")
 
-    # write manifest (does not include itself)
-    SUMS.write_text("\n".join(f"{h}  {n}" for n, h in manifest) + "\n", encoding="utf-8")
+    # Manifest is only written when EVERY asset check passed; otherwise keep the previous valid manifest
+    # and put a debug copy under temp/ (never masquerading as the official manifest).
     stats["manifest_files"] = len(manifest)
+    if not errors and manifest:
+        release_zip.atomic_write_text(SUMS, "\n".join(f"{h}  {n}" for n, h in manifest) + "\n")
+    elif errors or not manifest:
+        try:
+            dbg = ROOT / "temp" / "m12-failed-manifest.txt"
+            dbg.parent.mkdir(parents=True, exist_ok=True)
+            release_zip.atomic_write_text(dbg, "\n".join(f"{h}  {n}" for n, h in manifest) + "\n")
+        except OSError:
+            pass
 
     print("PASS" if not errors else "FAIL")
     for k, v in stats.items():
