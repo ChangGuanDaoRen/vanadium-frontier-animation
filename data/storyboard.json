@@ -36,7 +36,7 @@
         },
         "to": {
           "cx": 960,
-          "cy": 520,
+          "cy": 540,
           "k": 1.06
         },
         "easing": "easeInOutCubic"
@@ -86,13 +86,13 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 575,
-          "k": 1.1
+          "cy": 540,
+          "k": 1.08
         },
         "easing": "easeInOutCubic"
       },
@@ -149,7 +149,7 @@
         "to": {
           "cx": 960,
           "cy": 540,
-          "k": 1.1
+          "k": 1.08
         },
         "easing": "easeInOutCubic"
       },
@@ -202,13 +202,13 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
-          "k": 1.14
+          "cy": 540,
+          "k": 1.1
         },
         "easing": "easeInOutCubic"
       },
@@ -256,13 +256,13 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
-          "k": 1.08
+          "cy": 540,
+          "k": 1.07
         },
         "easing": "easeInOutCubic"
       },
@@ -311,12 +311,12 @@
         "from": {
           "cx": 960,
           "cy": 540,
-          "k": 1.02
+          "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
-          "k": 1.1
+          "cy": 540,
+          "k": 1.08
         },
         "easing": "easeInOutCubic"
       },
@@ -361,12 +361,12 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 580,
+          "cy": 540,
           "k": 1.1
         },
         "easing": "easeInOutCubic"
@@ -418,12 +418,12 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.05
         },
         "easing": "easeInOutCubic"
@@ -483,13 +483,13 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
-          "k": 1.02
+          "cy": 540,
+          "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
-          "k": 1.1
+          "cy": 540,
+          "k": 1.08
         },
         "easing": "easeInOutCubic"
       },
@@ -541,12 +541,12 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.05
         },
         "easing": "easeInOutCubic"
@@ -600,12 +600,12 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.05
         },
         "easing": "easeInOutCubic"
@@ -658,13 +658,13 @@
       "camera": {
         "from": {
           "cx": 960,
-          "cy": 560,
+          "cy": 540,
           "k": 1.0
         },
         "to": {
           "cx": 960,
-          "cy": 580,
-          "k": 1.08
+          "cy": 540,
+          "k": 1.07
         },
         "easing": "easeInOutCubic"
       },
