@@ -96,7 +96,7 @@ class ReleaseAssetTests(unittest.TestCase):
         self.assertEqual(d["derived_release_status"], self.release["release_status"])
         self.assertEqual(d["derived_audio_review_status"], self.release["audio_review_status"])
         self.assertEqual(list(d["warnings"]), list(self.release["warnings"]))
-        self.assertEqual(d["audio_overall"], "PENDING")
+        self.assertEqual(d["audio_overall"], "DRAFT")
         self.assertEqual(d["metrics"]["avg_speech_rate"], 4.5)
         self.assertEqual(len(d["metrics"]["lines_over_cap"]), 6)
 

@@ -136,7 +136,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(code, 200, body)
         j = json.loads(body)
         self.assertTrue(j["ok"])
-        self.assertEqual(j["state"], "PENDING")
+        self.assertEqual(j["state"], "DRAFT")
         self.assertTrue(self.results.exists())
         saved = json.loads(self.results.read_text(encoding="utf-8"))
         self.assertFalse(saved["confirmed_human_listened"])

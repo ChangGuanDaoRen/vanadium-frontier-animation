@@ -108,14 +108,14 @@ class ReviewStateMachineTests(unittest.TestCase):
         errors, summary = self.validate(res, complete=False)
         self.assertEqual(errors, [])
         self.assertFalse(summary["all_reviewed"])
-        self.assertEqual(lib.overall_state(summary), "PENDING")
+        self.assertEqual(lib.overall_state(summary), "DRAFT")
         # partial results must not turn any term into verified
         pron = make_pron()
         plan, counts = apply_mod.plan_updates(pron, self.man, res)
         self.assertEqual(counts["pass"], 0)
         rev = self.audit(pron, res)
         self.assertEqual(rev["counts"]["verified"], 0)
-        self.assertEqual(rev["state"], "PENDING")
+        self.assertEqual(rev["state"], "DRAFT")
 
     def test_partial_progress_cannot_be_applied(self):
         res = make_results(confirmed=False, line2=("pending", {"T-A": "pending", "T-B": "pending"}, {}))
@@ -163,7 +163,7 @@ class ReviewStateMachineTests(unittest.TestCase):
         errors, summary = self.validate(res)
         self.assertTrue(errors)
         self.assertFalse(summary["all_reviewed"])
-        self.assertEqual(lib.overall_state(summary), "PENDING")
+        self.assertEqual(lib.overall_state(summary), "DRAFT")
 
     def test_multi_line_term_needs_every_occurrence(self):
         # T-A appears in L01 and L02; only L01 judged -> T-A must stay pending, T-B (L02) passes
@@ -241,7 +241,7 @@ class ReviewStateMachineTests(unittest.TestCase):
         by = {t["term_id"]: t for t in pron}
         self.assertEqual(by["T-B"]["tts_verification_status"], "pending_audio_test")
         rev = self.audit(pron, res)
-        self.assertEqual(rev["state"], "PENDING")
+        self.assertEqual(rev["state"], "READY_TO_APPLY")
         self.assertEqual(rev["counts"]["verified"], 1)
 
     def test_failed_evidence_must_match_results(self):
@@ -344,6 +344,50 @@ class ReviewStateMachineTests(unittest.TestCase):
         self.assertTrue(errors)
         rev = check_audio.audit_review(pron, self.man, res, {"L01": "z" * 64, "L02": H2})
         self.assertTrue(rev["errors"] or rev["state"] == "REVIEW_REQUIRED")
+
+    def test_all_items_judged_but_not_complete_submission_is_draft(self):
+        # all 13-ish lines judged pass, but confirmed_human_listened stays false -> DRAFT, never ALL_PASS
+        res = make_results(confirmed=False)
+        errors, summary = self.validate(res, complete=False)
+        self.assertEqual(errors, [])
+        self.assertTrue(summary["all_reviewed"])
+        self.assertTrue(summary["all_pass"])
+        self.assertFalse(summary["global_confirmed"])
+        self.assertEqual(lib.overall_state(summary), "DRAFT")
+        pron = make_pron()
+        plan, _ = apply_mod.plan_updates(pron, self.man, res)
+        apply_mod.apply_plan(pron, plan, res, self.man)
+        rev = self.audit(pron, res)
+        self.assertEqual(rev["state"], "DRAFT")
+
+    def test_line_uncertain_with_all_terms_pass_is_ready_to_apply_not_all_pass(self):
+        res = make_results(confirmed=True, line1=("uncertain", {"T-A": "pass"}, {}),
+                           line2=("pass", {"T-A": "pass", "T-B": "pass"}, {}))
+        errors, summary = self.validate(res, complete=True)
+        self.assertEqual(errors, [])
+        self.assertTrue(summary["all_reviewed"])
+        self.assertTrue(summary["has_uncertain"])
+        self.assertFalse(summary["all_pass"])
+        self.assertEqual(lib.overall_state(summary), "READY_TO_APPLY")
+        pron = make_pron()
+        plan, _ = apply_mod.plan_updates(pron, self.man, res)
+        apply_mod.apply_plan(pron, plan, res, self.man)
+        rev = self.audit(pron, res)
+        self.assertEqual(rev["line_state"], "READY_TO_APPLY")
+        self.assertEqual(rev["state"], "READY_TO_APPLY")
+        self.assertNotEqual(rev["state"], "ALL_PASS")
+
+    def test_complete_all_pass_unapplied_reports_all_pass_with_warning(self):
+        res = make_results(confirmed=True)
+        rev = self.audit(make_pron(), res)
+        self.assertEqual(rev["state"], "ALL_PASS")
+        self.assertTrue(any("apply_audio_review" in w for w in rev["warnings"]), rev["warnings"])
+
+    def test_partial_never_all_pass_backend(self):
+        res = make_results(confirmed=False, line1=("pass", {"T-A": "pass"}, {}))
+        errors, summary = self.validate(res, complete=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(lib.overall_state(summary), "DRAFT")
 
     def test_roundtrip_file_io_in_tempdir(self):
         with tempfile.TemporaryDirectory() as td:
