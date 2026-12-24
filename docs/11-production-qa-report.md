@@ -342,3 +342,16 @@ $ node <skill>/asset-audit.mjs index.html
 | W7 | 文档中“90 秒/87.30 s 估算”与实际 76.33 s 并存 | 易误读 | 估算仅用于脚本阶段；实际时间轴以 `data/timeline.json` 与 §4 为准 |
 
 **最终状态：COMPLETE WITH WARNINGS**（交付物齐全且自动检查全部通过；W1 语速与 W2 未人工听检需用户知悉/决定）。
+
+
+---
+
+## 19. M9 状态引用（2026-12-24 追加，不改写本报告历史结论）
+
+本报告是 M4–M8 当时交付的历史记录（片长 76.332 s / 2290 帧、句间停顿 0.25 s、W1 语速警告）。M9 在其基础上只做了**课堂播放优化与交付加固**，未重生成旁白、未改科学内容：
+
+- 新增决策 D8（`docs/09-production-decisions.md`）：句间停顿改为逐句 0.8–1.4 s（`data/pacing.json`，共 13.2 s），片头/片尾仍各 0.8 s；镜像新总长 **86.532 s / 2596 帧 / 86.5333 s**。
+- 镜头边界改为“本句语音开始 → 下一句语音开始”（停顿期间保留上一镜头画面、隐藏字幕）；HTML 预览改为播到末帧停住不循环、字幕只在语音区间显示；渲染器加固（preflight 契约检查、pageerror 中止、ffprobe 复检）。
+- 术语听检状态拆分：14 个口播术语仍为 `pending_audio_test` / `human_review_required`（**未人工听检**），3 个仅屏幕显示术语标 `not_spoken`；见 `docs/12-audio-listening-guide.md`。
+- W1（原始语音 4.50 字/秒、六句超 4.5 上限）**仍然成立**；M9 的 3.80 字/秒是含停顿的整体呈现节奏，不是发音速度。
+- 最新状态、全部新读数与哈希以 **`docs/12-m9-release-report.md`** 为准；变量输出、旧 MP4/WAV/SRT/HTML 已备份到 `temp/m9-baseline/`（不进 Git）。
