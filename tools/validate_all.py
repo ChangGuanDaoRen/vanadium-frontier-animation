@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""validate_all.py (M10) — run every delivery check and print one table with real exit codes.
+"""validate_all.py (M12) — run every delivery check and print one table with real exit codes.
 
 Runs:
   python tools/check_evidence.py
   python tools/check_script.py
-  python tools/check_audio.py               (human review pending -> WARNING; review issue -> REVIEW REQUIRED)
+  python tools/check_audio.py               (DRAFT -> WARNING; READY_TO_APPLY/uncertain -> WARNING; issue -> REVIEW REQUIRED)
   python tools/check_timeline.py
   python tools/check_storyboard.py
-  python tools/check_final_assets.py        (manifest, mp4/wav/srt/handout/zip)
-  python -m unittest discover -s tests      (audio review workflow unit tests)
+  python tools/check_final_assets.py        (manifest, mp4/wav/srt/handout/zip via tools/release_zip.py)
+  python tools/check_release_state.py       (derived release/audio state vs data/release.json)
+  python tools/classroom_preflight.py       (automated preflight only; classroom hardware test pending -> WARNING)
+  python -m unittest discover -s tests      (audio review, server security, ZIP contract, packaging transaction, atomic state, ...)
   node tools/asset-live-check.mjs index.html
+  node tools/test_audio_review_browser.mjs  (real Chrome + real server: DRAFT/READY_TO_APPLY/REVIEW_REQUIRED/ALL_PASS/STALE_AUDIO)
+  node tools/test_render_color_metadata.mjs (BT.709 tags enforced before MP4 promotion)
   node <skill>/layout-check.mjs index.html --every 0.1     (SKIP if skill dir not found)
-  node <skill>/asset-audit.mjs index.html (static scan only; its file:// live check mis-flags the page on Windows)
+  node <skill>/asset-audit.mjs index.html (static scan only; its file:// live check mis-flags the page on Windows
+                                           -> reported as WARNING / KNOWN_TOOL_LIMITATION, never as full PASS)
 
-Skill dir discovery (no hardcoded username):
-  1. $JS_ANIMATION_SKILL_DIR
-  2. <home>/.pi/agent/skills/javascript-animation/scripts
-  3. <home>/.claude/skills/javascript-animation/scripts, <home>/.codex/skills/javascript-animation/scripts
-  4. C:/tools/skills/javascript-animation/scripts (optional local candidate)
-
-Exit 0 only if every blocking check passed (SKIP is reported separately; pending audio review is a WARNING).
+Status vocabulary: PASS | WARNING | SKIP | REVIEW REQUIRED | FAIL.
+Exit 0 only if every blocking check passed (no FAIL / REVIEW REQUIRED). WARNING / SKIP are reported separately.
 """
 from __future__ import annotations
 
@@ -72,14 +72,20 @@ def main() -> int:
             m = re.search(r"OVERALL_AUDIO_REVIEW=(\S+)", out) or re.search(r"AUDIO_REVIEW=(\S+)", out)
             if m:
                 st = m.group(1)
-                detail = f"{head}; AUDIO_REVIEW={st}"
-                if st == "PENDING":
+                detail = f"{head}; OVERALL_AUDIO_REVIEW={st}"
+                if st == "DRAFT":
                     rows.append((f"python tools/{name}.py", code, "WARNING" if code == 0 else "FAIL",
-                                 f"{head}; AUDIO HUMAN REVIEW PENDING (spoken terms not yet human-reviewed)"))
+                                 f"{head}; AUDIO HUMAN REVIEW PENDING (DRAFT; spoken terms not yet human-reviewed)"))
                     if code != 0:
                         ok_all = False
                     continue
-                if st == "REVIEW REQUIRED":
+                if st == "READY_TO_APPLY":
+                    rows.append((f"python tools/{name}.py", code, "WARNING" if code == 0 else "FAIL",
+                                 f"{head}; AUDIO REVIEW UNCERTAIN — NOT ALL PASS (uncertain is not pass)"))
+                    if code != 0:
+                        ok_all = False
+                    continue
+                if st == "REVIEW_REQUIRED":
                     rows.append((f"python tools/{name}.py", code if code else 1, "REVIEW REQUIRED",
                                  f"{head}; AUDIO REVIEW REQUIRED (pronunciation issue recorded)"))
                     ok_all = False
@@ -88,6 +94,25 @@ def main() -> int:
         rows.append((f"python tools/{name}.py", code, status, detail))
         if code != 0:
             print(f"\n--- {name} output ---\n{out}\n")
+
+    # automated classroom preflight (never claims real classroom hardware test)
+    code, out = run([sys.executable, "tools/classroom_preflight.py"])
+    def _pf(label):
+        m = re.search(rf"^{label}: (.+)$", out, re.M)
+        return m.group(1).strip() if m else "?"
+    pf_release = _pf("RELEASE PACKAGE")
+    pf_audio = _pf("AUDIO HUMAN REVIEW")
+    pf_hw = _pf("CLASSROOM HARDWARE TEST")
+    pf_rate = _pf("ORIGINAL SPEECH RATE WARNING")
+    pf_pass = "AUTOMATED PREFLIGHT: PASS" in out and code == 0
+    detail = f"RELEASE PACKAGE {pf_release}; AUDIO HUMAN REVIEW {pf_audio}; CLASSROOM HARDWARE TEST {pf_hw}; ORIGINAL SPEECH RATE WARNING {pf_rate}"
+    if not pf_pass:
+        ok_all = False
+        rows.append(("python tools/classroom_preflight.py", code, "FAIL", detail))
+        print(f"\n--- classroom_preflight output ---\n{out}\n")
+    else:
+        pending_hw = pf_hw == "PENDING"
+        rows.append(("python tools/classroom_preflight.py", code, "WARNING" if pending_hw else "PASS", detail))
 
     code, out = run([sys.executable, "-m", "unittest", "discover", "-s", "tests"])
     ok_all = ok_all and code == 0
@@ -102,6 +127,15 @@ def main() -> int:
                  out.splitlines()[-1] if out else ""))
     if code != 0:
         print(f"\n--- asset-live-check output ---\n{out}\n")
+
+    for script in ("tools/test_audio_review_browser.mjs", "tools/test_render_color_metadata.mjs"):
+        code, out = run(["node", script])
+        ok_all = ok_all and code == 0
+        lines = [l for l in out.splitlines() if l.strip()]
+        tail_line = lines[-1] if lines else ""
+        rows.append((f"node {script}", code, "PASS" if code == 0 else "FAIL", tail_line))
+        if code != 0:
+            print(f"\n--- {script} output ---\n{out}\n")
 
     skill = find_skill_dir()
     if skill:
@@ -118,7 +152,7 @@ def main() -> int:
             static_hits = int(m.group(1)) if m else None
             if static_hits == 0:
                 rows.append((f"node {audit} (static scan)", 0, "WARNING",
-                             "0 static hits; live check mis-flags the page's own request on Windows file://"))
+                             "KNOWN_TOOL_LIMITATION: no static-only mode; 0 static hits but its file:// live check mis-flags the page's own request on Windows (live check covered by asset-live-check.mjs)"))
             else:
                 ok_all = False
                 rows.append((f"node {audit} (static scan)", 1, "FAIL", f"static hits={static_hits}"))
