@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "release_version": "v1.0.1",
+  "release_date": "2026-12-24",
+  "script_version": "v004",
+  "pacing_version": "p1",
+  "baseline_release": "v1.0.0",
+  "release_status": "COMPLETE_WITH_WARNINGS",
+  "media_content_changed": false,
+  "primary_video": "dist/vanadium-frontier-animation.mp4",
+  "primary_html": "index.html",
+  "subtitle": "dist/vanadium-frontier-animation.srt",
+  "audio_master": "dist/audio/vanadium_voiceover_48k_mono.wav",
+  "handout_html": "dist/handout/classroom-handout.html",
+  "handout_pdf": "dist/handout/classroom-handout.pdf",
+  "references_doc": "docs/14-reference-and-evidence-sheet.md",
+  "references_txt": "tools/release_REFERENCES.txt",
+  "release_notes_doc": "docs/17-m10-release-and-acceptance-report.md",
+  "zip_name": "vanadium-frontier-animation-v1.0.1.zip",
+  "zip_path": "dist/release/vanadium-frontier-animation-v1.0.1.zip",
+  "zip_root": "vanadium-frontier-animation-v1.0.1",
+  "audio_review_status": "PENDING",
+  "warnings": [
+    "W1: original narration speech rate 4.50 chars/s overall; L08-L13 (4.72-5.05 chars/s) exceed the 4.5 chars/s classroom cap; M9 pauses (13.2 s) only improve overall presentation pace to ~3.80 chars/s and do not change speech rate",
+    "W2: human audio review pending (14 spoken terms remain pending_audio_test / human_review_required until a person listens via tools/audio-review.html and runs apply_audio_review.py --apply)"
+  ],
+  "previous_releases": [
+    {
+      "release_version": "v1.0.0",
+      "zip_path": "dist/release/vanadium-frontier-animation-v1.0.0.zip",
+      "keep": true,
+      "note": "M9 package kept unchanged for rollback/history"
+    }
+  ]
+}
