@@ -2,8 +2,10 @@
 
 大学化学课堂 d 区元素科普短片：以 2025 年 **NPBI@HEP 超薄多孔膜** 为锚点，讲清全钒液流电池隔膜“抑制钒离子交叉 vs 保持质子传导”的权衡。1920×1080 / 30 fps，片长 86.533 s（2596 帧），单人旁白（Fish Audio 网页版 · 熊大音色 · S3 Pro 模型），无背景音乐，画面全部由 Canvas 2D 代码逐帧生成。
 
-- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 **`v1.0.2`**（版本唯一来源：`data/release.json`）
-- 最终状态：**COMPLETE WITH WARNINGS — AUDIO HUMAN REVIEW PENDING**（见 `docs/17-m10-release-and-acceptance-report.md`；M9 报告 `docs/12-m9-release-report.md` 保留历史原貌）
+- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 **`v1.0.2`**（版本唯一来源：`data/release.json`；M12 未升级版本，媒体与发布包逐字节不变）
+- 工程状态：**M12 已完成**（M12 ENGINEERING COMPLETE）。人工状态仍为 **AUDIO HUMAN REVIEW PENDING / CLASSROOM HARDWARE TEST PENDING**（W1 语速 warning 保留）
+- 最终真人验收入口：**`docs/20-human-acceptance-runbook.md`**（人工听检 → 真实教室试播 → 发布状态处理）；M12 报告 `docs/21-m12-release-integrity-and-final-handoff-report.md`
+- 历史报告保留原貌：`docs/17-m10-release-and-acceptance-report.md`、`docs/18-m11-final-acceptance-hardening-report.md`、`docs/12-m9-release-report.md`
 
 ## 交付物
 
@@ -22,7 +24,9 @@
 | 一页式课堂讲义 | `docs/15-classroom-one-page-handout.md`、`dist/handout/classroom-handout.html`、`dist/handout/classroom-handout.pdf` | A4 单页，可直接打印 |
 | 人工听检工作台 | `tools/audio-review.html`、`tools/audio_review_server.py`、`tools/apply_audio_review.py`、`data/audio-review-manifest.json` | 本地试听、逐句/逐术语判定、保存结果并应用到 `data/pronunciation.json` |
 | 听检指南 | `docs/12-audio-listening-guide.md` | 14 个口播术语逐句人工听检清单 |
-| 发布报告（当前） | `docs/17-m10-release-and-acceptance-report.md` | M10 全部读数、哈希、检查输出 |
+| 真人验收 Runbook（当前入口） | `docs/20-human-acceptance-runbook.md` | 人工听检、真实教室试播、验收后发布状态处理 |
+| 发布报告（当前） | `docs/21-m12-release-integrity-and-final-handoff-report.md` | M12 发布链路事务安全、听检状态修复、最终交接报告 |
+| M11 / M10 报告（历史） | `docs/18-m11-final-acceptance-hardening-report.md`、`docs/17-m10-release-and-acceptance-report.md` | 历史记录，保留原貌 |
 | M9 / M8 报告（历史） | `docs/12-m9-release-report.md`、`docs/11-production-qa-report.md` | 历史记录，保留原貌 |
 
 > 大文件（MP4 / WAV / MP3 / ZIP / PNG 帧）不进 Git：`dist/`、`temp/`、`frames/` 均在 `.gitignore` 中。HTML、源码、JSON、文档、脚本进 Git。
@@ -55,21 +59,28 @@ node tools/print_handout.mjs
 # 5) 人工听检清单 manifest（仅当脚本/音频变化时重建）
 python tools/build_review_manifest.py
 
-# 6) 打发布 ZIP（读取 data/release.json 的版本号；含解压与 CRC/哈希复验）
+# 6) 打发布 ZIP（读取 data/release.json 的版本号；候选 ZIP 先完整验证→通过才原子替换；已存在且内容不同的正式 ZIP 默认拒绝覆盖，需显式 --replace-existing）
 python tools/package_release.py
 
-# 7) 全量验证（6 个 Python 检查器 + 单元测试 + 零资源 live 检查 + 全片布局碰撞检查 + 静态资源审计）
+# 7) 全量验证（Python 检查器 + 单元测试 + 课堂自动预检 + 听检浏览器回归 + BT.709 渲染检查 + 零资源 live 检查 + 布局碰撞检查）
 python tools/validate_all.py
+
+# 8) 课堂电脑端自动预检（只代表电脑端文件/规格/ZIP 校验，不代表真实教室试播）
+python tools/classroom_preflight.py
 ```
 
-### 人工音频听检（M10 新增）
+### 人工验收（真人必需）
+
+完整步骤见 **`docs/20-human-acceptance-runbook.md`**（本处只列入口）：
+
+1. **人工听检**：`python tools/audio_review_server.py` → 浏览器打开 `http://127.0.0.1:8765/` → 分批“保存当前进度” → 全部完成后“确认全部 13 句并完成听检” → `python tools/apply_audio_review.py`（dry-run）→ `--apply` → `python tools/update_release_status.py --apply` → `python tools/validate_all.py`。
+2. **真实教室试播**：按 `docs/16-classroom-rehearsal-checklist.md` 在真实教室完成投影/音响/后排检查并填写现场记录（`python tools/classroom_preflight.py` 只是电脑端自动预检，不能替代现场测试）。
 
 ```bash
 python tools/audio_review_server.py          # 只绑定 127.0.0.1:8765（Ctrl+C 停止）
-# 浏览器打开 http://127.0.0.1:8765/ ，逐句听完 → 勾选“我已实际听过本句” → 给出判定 → 保存
-python tools/apply_audio_review.py            # 默认 dry-run，只打印将要做出的状态变更
-python tools/apply_audio_review.py --apply    # 全部条件满足时写入 data/pronunciation.json
-python -m unittest discover -s tests -v       # 听检状态机单元测试（不触碰真实数据）
+python tools/apply_audio_review.py           # 默认 dry-run，只打印将要做出的状态变更
+python tools/apply_audio_review.py --apply   # 全部条件满足时写入 data/pronunciation.json
+python -m unittest discover -s tests -v      # 全部自动化测试（不触碰真实数据）
 ```
 
 听检工作台只在 127.0.0.1 运行，只提供 `tools/audio-review.html`、`/api/state` 与 13 个白名单 WAV；保存结果固定写入
@@ -84,8 +95,12 @@ python tools/check_script.py        # 旁白脚本 v004 与术语/朗读元数�
 python tools/check_audio.py         # 音频资产、pacing、听检状态
 python tools/check_timeline.py      # timeline 与 WAV/SRT/帧边界
 python tools/check_storyboard.py    # 分镜覆盖、边界规则、科学画面限制
-python tools/check_final_assets.py  # HTML/MP4/WAV/SRT/ZIP + SHA-256 清单
+python tools/check_final_assets.py  # HTML/MP4/WAV/SRT/ZIP + SHA-256 清单（ZIP 校验走 tools/release_zip.py）
+python tools/check_release_state.py # 发布/听检状态与 data/release.json 一致性
+python tools/classroom_preflight.py # 课堂电脑端自动预检
 node tools/asset-live-check.mjs index.html
+node tools/test_audio_review_browser.mjs
+node tools/test_render_color_metadata.mjs
 ```
 
 ## 证据与研究来源
@@ -100,7 +115,7 @@ node tools/asset-live-check.mjs index.html
 ## 已知限制（请知悉）
 
 1. 原始旁白语速偏快：13 条语音平均 4.50 字/秒，L08–L13 六句 4.72–5.05 字/秒，超过 4.5 字/秒课堂硬上限；M9 只通过加长句间停顿（0.8–1.4 s，共 13.2 s）把含停顿的整体呈现节奏调到 ≈3.80 字/秒，未改变发音速度。
-2. 14 个口播术语的发音**尚未人工听检**（M11 工作台已支持“保存当前进度”分批听检；`python tools/audio_review_server.py` → http://127.0.0.1:8765/ → 保存 → `python tools/apply_audio_review.py --apply` → `python tools/check_release_state.py`）（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`（`AUDIO HUMAN REVIEW PENDING`）；请用 `tools/audio-review.html` 本地工作台（`python tools/audio_review_server.py`）逐句听完并保存，再执行 `python tools/apply_audio_review.py --apply`。
+2. 14 个口播术语的发音**尚未人工听检**（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`（`AUDIO HUMAN REVIEW PENDING`）；请按 `docs/20-human-acceptance-runbook.md` 第一阶段用本地听检工作台（`python tools/audio_review_server.py`）逐句听完并保存，再执行 `python tools/apply_audio_review.py --apply`。真实教室投影/音响/后排可读性也尚未现场测试（`CLASSROOM HARDWARE TEST PENDING`，见 `docs/16-classroom-rehearsal-checklist.md`）。
 3. 3 个仅屏幕显示的术语（`cm²/h`、`CE`、`2.28×10⁻⁷`）不口播，已标 `not_spoken`。
 
 ## 许可与用途
