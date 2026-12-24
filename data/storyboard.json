@@ -12,9 +12,9 @@
     "V4": "#2B6CB0",
     "V5": "#D9A21B",
     "crossover": "#B23A2E",
-    "proton": "#1F7A8C"
+    "proton": "#1A6B7A"
   },
-  "color_semantics": "颜色只表示钒氧化态：V²⁺(II) 紫 #6B4C9A；V³⁺(III) 绿 #2E7D5B；VO²⁺(IV) 蓝 #2B6CB0；VO₂⁺(V) 黄 #D9A21B；交叉红 #B23A2E 仅用于“抑制/禁止交叉”语义；质子青 #1F7A8C 仅用于质子。图表与结构线使用墨色与中性灰，不使用价态颜色表达其他变量。",
+  "color_semantics": "颜色只表示钒氧化态：V²⁺(II) 紫 #6B4C9A；V³⁺(III) 绿 #2E7D5B；VO²⁺(IV) 蓝 #2B6CB0；VO₂⁺(V) 黄 #D9A21B；交叉红 #B23A2E 仅用于“抑制/禁止交叉”语义；质子青 #1A6B7A 仅用于质子。图表与结构线使用墨色与中性灰，不使用价态颜色表达其他变量。",
   "shots": [
     {
       "shot_id": "S01",

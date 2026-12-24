@@ -33,7 +33,7 @@
 | 字幕 | 独立 SRT（`dist/vanadium-frontier-animation.srt`）；MP4 不烧录 |
 | 音乐 | 无 |
 | 钒四价态颜色 | V²⁺(II) `#6B4C9A`；V³⁺(III) `#2E7D5B`；VO²⁺(IV) `#2B6CB0`；VO₂⁺(V) `#D9A21B` |
-| 纸面 / 墨色 | 底 `#F3EFE4`；墨 `#1E1C18`；交叉红 `#B23A2E`；质子青 `#1F7A8C` |
+| 纸面 / 墨色 | 底 `#F3EFE4`；墨 `#1E1C18`；交叉红 `#B23A2E`；质子青 `#1A6B7A` |
 | 字体 | 本地系统字体：Microsoft YaHei / SimHei / sans-serif；不加载外部字体 |
 | 语速约束 | 不改速、不 `atempo`、不拉伸、不为凑时长裁剪语句 |
 

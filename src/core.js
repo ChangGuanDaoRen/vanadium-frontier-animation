@@ -15,7 +15,7 @@ const C = {
   V4: '#2B6CB0',
   V5: '#D9A21B',
   cross: '#B23A2E',
-  proton: '#1F7A8C',
+  proton: '#1A6B7A',
   white: '#FFFFFF',
 };
 
