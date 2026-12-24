@@ -4,12 +4,14 @@
 Two dimensions are reported separately:
   LINE_AUDIO_REVIEW          per-line overall audio quality (13 lines: complete / truncated / noise / artifact ...)
   TERM_PRONUNCIATION_REVIEW  per-term pronunciation at every spoken occurrence (14 terms / 17 positions)
-  OVERALL_AUDIO_REVIEW       ALL_PASS | PENDING | REVIEW_REQUIRED
+  OVERALL_AUDIO_REVIEW       DRAFT | READY_TO_APPLY | ALL_PASS | REVIEW_REQUIRED
+                             (same vocabulary as tools/audio_review_lib.overall_state and tools/audio-review.html)
 
 Rules:
   - a real `issue` in the human results is REPORTED IMMEDIATELY as REVIEW_REQUIRED, even if
     tools/apply_audio_review.py has not yet been run (with an explicit note);
-  - pending review (no results or incomplete) -> PENDING (WARNING, exit 0);
+  - no/incomplete real review -> DRAFT (WARNING, exit 0);
+  - complete review with some uncertain (no issue) -> READY_TO_APPLY (WARNING, exit 0; uncertain is NOT pass);
   - verified_in_audio requires a complete, valid results document + audio_review evidence matching
     current WAV hashes; failed_audio_review requires equally strict evidence of an issue;
   - display-only terms must stay not_spoken / not_applicable_display_only and must not appear in results.
@@ -102,8 +104,10 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
     line_uncertain = line_counts.get("uncertain", 0) > 0
     if line_issue:
         line_state = "REVIEW_REQUIRED"
-    elif line_pending or line_uncertain:
-        line_state = "PENDING"
+    elif line_pending:
+        line_state = "DRAFT"
+    elif line_uncertain:
+        line_state = "READY_TO_APPLY"
     else:
         line_state = "ALL_PASS"
 
@@ -191,11 +195,18 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
         term_state = "REVIEW_REQUIRED"
     elif n_spoken and len(info["verified"]) == n_spoken:
         term_state = "ALL_PASS"
+    elif (results_partial_ok and res_summary and res_summary.get("global_confirmed")
+          and res_summary.get("all_reviewed") and not res_summary.get("has_issue")
+          and res_summary.get("has_uncertain")):
+        term_state = "READY_TO_APPLY"
     else:
-        term_state = "PENDING"
+        term_state = "DRAFT"
 
-    # ---- unapplied issues in results ----
+    # ---- overall state: unify with lib.overall_state / browser page ----
     results_has_issue = bool(isinstance(results, dict) and res_summary and res_summary.get("has_issue"))
+    results_state = None
+    if results_partial_ok and res_summary is not None:
+        results_state = lib.overall_state(res_summary)  # DRAFT | REVIEW_REQUIRED | READY_TO_APPLY | ALL_PASS
     if stale_audio:
         overall = "REVIEW_REQUIRED"
         notes.append("STALE_AUDIO: review results were recorded against different audio hashes than the current WAV files")
@@ -203,13 +214,15 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
         overall = "REVIEW_REQUIRED"
         if results_has_issue and not info["issue"]:
             notes.append("Human issue exists in review results; apply_audio_review.py has not yet synchronized pronunciation metadata.")
-    elif line_state == "ALL_PASS" and term_state == "ALL_PASS":
+    elif results_state == "ALL_PASS":
         overall = "ALL_PASS"
+        if term_state != "ALL_PASS":
+            warnings.append("review results show ALL_PASS but pronunciation.json has not been synchronized (run tools/apply_audio_review.py --apply)")
+    elif results_state == "READY_TO_APPLY":
+        overall = "READY_TO_APPLY"
     else:
-        overall = "PENDING"
+        overall = "DRAFT"
 
-    if overall == "ALL_PASS" and not results_complete:
-        overall = "PENDING"
     info.update({
         "state": overall,
         "line_state": line_state, "line_counts": line_counts,
@@ -339,8 +352,10 @@ def main() -> int:
             print("WARNING", w)
         for n in rev["notes"]:
             print("NOTE", n)
-        if rev["state"] == "PENDING":
-            print("WARNING audio human review is still PENDING (objective file checks only; pronunciation NOT verified by a human)")
+        if rev["state"] == "DRAFT":
+            print("WARNING audio human review is still PENDING/DRAFT (objective file checks only; pronunciation NOT verified by a human)")
+        elif rev["state"] == "READY_TO_APPLY":
+            print("WARNING audio review complete but contains UNCERTAIN verdicts; uncertain is NOT pass (not all verified)")
         elif rev["state"] == "REVIEW_REQUIRED":
             print("REVIEW REQUIRED: human listening found audio issue(s) or stale evidence")
     for e in blocking:

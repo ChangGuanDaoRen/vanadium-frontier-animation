@@ -257,11 +257,13 @@ def validate_results(payload, manifest: dict, current_hashes: dict[str, str] | N
     summary["has_issue"] = bool(line_issue or occ_issue)
     summary["has_uncertain"] = bool(uncertain)
     summary["all_reviewed"] = (not line_pending) and (not occ_pending) and len(seen_lines) == len(man_lines) and len(seen_terms) == len(man_terms)
+    total_occ = sum(len(t["occurrences"]) for t in man_terms.values())
     summary["all_pass"] = (
         summary["all_reviewed"]
         and not summary["has_issue"]
         and not summary["has_uncertain"]
-        and summary["occurrences"].get("pass", 0) == sum(len(t["occurrences"]) for t in man_terms.values())
+        and summary["lines"].get("pass", 0) == len(man_lines)
+        and summary["occurrences"].get("pass", 0) == total_occ
     )
     summary["pending"] = (summary["lines"].get("pending", 0) + summary["occurrences"].get("pending", 0))
 
@@ -282,12 +284,21 @@ def validate_results(payload, manifest: dict, current_hashes: dict[str, str] | N
 
 
 def overall_state(summary: dict) -> str:
-    """ALL_PASS | READY_TO_APPLY | REVIEW_REQUIRED | PENDING"""
+    """Canonical review state shared with the browser page:
+    DRAFT | REVIEW_REQUIRED | READY_TO_APPLY | ALL_PASS.
+
+    DRAFT: incomplete, or complete positions but not yet a valid complete submission
+           (confirmed_human_listened=true); a satisfied checklist without complete submission is NOT ALL_PASS.
+    REVIEW_REQUIRED: any line or occurrence verdict is issue.
+    ALL_PASS: complete submission, every line pass, every occurrence pass, all confirmed/played,
+              no uncertain, no issue (global confirmed + all reviewed + all pass).
+    READY_TO_APPLY: complete submission, everything judged, no issue, but at least one uncertain.
+    """
     if summary.get("has_issue"):
         return "REVIEW_REQUIRED"
-    if summary.get("all_reviewed"):
-        return "ALL_PASS" if summary.get("all_pass") else "READY_TO_APPLY"
-    return "PENDING"
+    if not summary.get("global_confirmed") or not summary.get("all_reviewed"):
+        return "DRAFT"
+    return "ALL_PASS" if summary.get("all_pass") else "READY_TO_APPLY"
 
 
 def term_review_state(results, manifest: dict) -> dict[str, dict]:

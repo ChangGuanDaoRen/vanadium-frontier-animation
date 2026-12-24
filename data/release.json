@@ -23,7 +23,7 @@
   "warnings": [
     "W1: original narration speech rate 4.50 chars/s overall; L08, L09, L10, L11, L12, L13 (4.72-5.05 chars/s) exceed the 4.5 chars/s classroom cap; M9 pauses (13.2 s) only improve overall presentation pace to 3.80 chars/s and do not change speech rate",
     "W2: human audio review pending (14/14 spoken terms still pending_audio_test / human_review_required until a person listens via tools/audio-review.html and runs apply_audio_review.py --apply)",
-    "W7: classroom hardware test pending (real projector / speakers / back-row audibility must be checked by the user with docs/16-classroom-rehearsal-checklist.md)"
+    "W7: classroom hardware test pending (real projector / speakers / back-row audibility must be checked by the user with docs/16-classroom-rehearsal-checklist.md; a passed status also needs the recorded classroom_hardware_test_record file)"
   ],
   "previous_releases": [
     {

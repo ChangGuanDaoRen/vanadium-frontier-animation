@@ -106,7 +106,19 @@ def make_handler(manifest_path: Path, results_path: Path, port: int, token: str)
                 except Exception as e:  # noqa: BLE001
                     return self._json(500, {"error": str(e)})
                 rel = str(results_path.relative_to(ROOT)) if results_path.is_relative_to(ROOT) else str(results_path)
-                return self._json(200, {"manifest": man, "current_hashes": cur, "results": results, "results_path": rel})
+                stale = any(cur.get(l["line_id"]) != l["sha256"] for l in man["lines"])
+                if stale:
+                    state = "STALE_AUDIO"
+                elif results is None:
+                    state = "DRAFT"
+                else:
+                    rerrs, rsum = lib.validate_results(results, man, current_hashes=cur, require_complete=False)
+                    if rerrs:
+                        state = "STALE_AUDIO" if any("sha256" in e for e in rerrs) else "DRAFT"
+                    else:
+                        state = lib.overall_state(rsum)
+                return self._json(200, {"manifest": man, "current_hashes": cur, "results": results,
+                                        "results_path": rel, "state": state})
             m = WAV_RE.match(path)
             if m:
                 try:

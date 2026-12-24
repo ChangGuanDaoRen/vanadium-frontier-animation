@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio_review_lib as lib  # noqa: E402
 import quality_metrics  # noqa: E402
 import check_audio  # noqa: E402
+import release_zip  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -68,17 +69,25 @@ def derive(root: Path | None = None) -> dict:
             f"{metrics['speech_rate_cap']} chars/s classroom cap; M9 pauses ({metrics['gaps_total_sec']} s) only improve "
             f"overall presentation pace to {metrics['presentation_rate']:.2f} chars/s and do not change speech rate"
         ) if metrics["lines_over_cap"] else []
-    if rev["state"] == "PENDING":
+    if rev["state"] == "DRAFT":
         warnings.append(
             f"W2: human audio review pending ({rev['counts']['pending']}/{rev['counts']['spoken']} spoken terms still pending_audio_test / "
             "human_review_required until a person listens via tools/audio-review.html and runs apply_audio_review.py --apply)"
         )
+    elif rev["state"] == "READY_TO_APPLY":
+        warnings.append("W2: human audio review is complete but contains UNCERTAIN verdicts — not all terms verified (uncertain is NOT pass; see check_audio.py)")
     elif rev["state"] == "REVIEW_REQUIRED":
         warnings.append("W2: human audio review found audio issue(s) or stale evidence — REVIEW REQUIRED (see check_audio.py)")
+    elif rev["state"] == "ALL_PASS" and rev["term_state"] != "ALL_PASS":
+        warnings.append("W2: review results show ALL_PASS but data/pronunciation.json is not yet synchronized "
+                        "(run tools/apply_audio_review.py --apply)")
     if not color.get("ok"):
         warnings.append("W6: MP4 color metadata incomplete (color_range=tv / color_space=bt709 / color_primaries=bt709 / color_transfer=bt709 required)")
-    if release.get("classroom_hardware_test_status", "PENDING") != "passed":
-        warnings.append("W7: classroom hardware test pending (real projector / speakers / back-row audibility must be checked by the user with docs/16-classroom-rehearsal-checklist.md)")
+    hw_status = str(release.get("classroom_hardware_test_status", "PENDING"))
+    hw_record = release.get("classroom_hardware_test_record", "")
+    hw_passed = hw_status == "passed" and bool(hw_record) and (root / hw_record).exists()
+    if not hw_passed:
+        warnings.append("W7: classroom hardware test pending (real projector / speakers / back-row audibility must be checked by the user with docs/16-classroom-rehearsal-checklist.md; a passed status also needs the recorded classroom_hardware_test_record file)")
 
     if rev["state"] == "REVIEW_REQUIRED":
         release_status = "REVIEW_REQUIRED"
@@ -87,7 +96,7 @@ def derive(root: Path | None = None) -> dict:
     else:
         release_status = "COMPLETE"
 
-    audio_status = "REVIEW_REQUIRED" if rev["state"] == "REVIEW_REQUIRED" else ("ALL_VERIFIED" if rev["state"] == "ALL_PASS" else "PENDING")
+    audio_status = "REVIEW_REQUIRED" if rev["state"] == "REVIEW_REQUIRED" else ("ALL_VERIFIED" if rev["state"] == "ALL_PASS" and rev["term_state"] == "ALL_PASS" else "PENDING")
 
     # structural checks of release.json paths / previous releases
     problems = []
@@ -127,6 +136,21 @@ def derive(root: Path | None = None) -> dict:
     }
 
 
+def write_release_json(path: Path, release: dict) -> None:
+    """Atomic, validated write of data/release.json (unique temp + fsync + os.replace)."""
+    required = ("release_version", "zip_name", "zip_path", "release_status", "audio_review_status", "warnings")
+    missing = [k for k in required if k not in release]
+    if missing:
+        raise ValueError(f"release.json candidate missing keys: {missing}")
+    if not isinstance(release["warnings"], list) or not all(isinstance(w, str) for w in release["warnings"]):
+        raise ValueError("release.json warnings must be a list of strings")
+    text = json.dumps(release, ensure_ascii=False, indent=2) + "\n"
+    parsed = json.loads(text)
+    if parsed.get("release_version") != release.get("release_version"):
+        raise ValueError("release.json round-trip mismatch")
+    release_zip.atomic_write_text(Path(path), text)
+
+
 def main() -> int:
     import argparse
     ap = argparse.ArgumentParser()
@@ -157,8 +181,15 @@ def main() -> int:
     for w in d["problems"]:
         print("PROBLEM", w)
     if args.apply:
-        rel_path.write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("applied; changed fields:", changed or "(none)")
+        if d["problems"]:
+            print("NOT WRITTEN: release state has structural problems; release.json left untouched")
+            return 1
+        try:
+            write_release_json(rel_path, release)
+            print("applied; changed fields:", changed or "(none)")
+        except (OSError, ValueError) as e:
+            print("WRITE FAILED; release.json left untouched:", e)
+            return 1
     return 0 if not d["problems"] else 1
 
 
