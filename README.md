@@ -28,6 +28,7 @@
 | 发布报告（当前） | `docs/21-m12-release-integrity-and-final-handoff-report.md` | M12 发布链路事务安全、听检状态修复、最终交接报告 |
 | M11 / M10 报告（历史） | `docs/18-m11-final-acceptance-hardening-report.md`、`docs/17-m10-release-and-acceptance-report.md` | 历史记录，保留原貌 |
 | M9 / M8 报告（历史） | `docs/12-m9-release-report.md`、`docs/11-production-qa-report.md` | 历史记录，保留原貌 |
+| 动画智能体能力研究（2026-12-24 规划） | `animation-intelligence/README.md` | 调研与落地方案：本机环境、能力审计、知识体系、工具选型、Agent 架构、工作流、视觉 QA、7 题基准、P0–P4 路线图；不改本片资产 |
 
 > 大文件（MP4 / WAV / MP3 / ZIP / PNG 帧）不进 Git：`dist/`、`temp/`、`frames/` 均在 `.gitignore` 中。HTML、源码、JSON、文档、脚本进 Git。
 
