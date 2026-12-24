@@ -8,3 +8,10 @@ dist/
 
 __pycache__/
 *.pyc
+
+# M11: real human audio review results are private and must never be committed
+reports/audio-review-results.json
+reports/audio-review-results.json.tmp
+reports/audio-review-results.json.*.tmp
+reports/audio-review-results.json.bak
+reports/audio-review-results.*.bak

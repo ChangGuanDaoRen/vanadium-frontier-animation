@@ -73,3 +73,39 @@
 - **原始语音片段语速**：13 条语音未变速、未拉伸，平均 4.50 字/秒（L08–L13 六句 4.72–5.05 字/秒，超过 4.5 字/秒硬上限）。这是 TTS 的发音速度，M9 没有也不能（免费层/禁止变速）改变它。
 - **含句间停顿的课堂呈现节奏**：D8 把句间停顿由 0.25 s×12 改为 0.8–1.4 s（共 13.2 s），全片 323 汉字 /（71.732 + 13.2）s ≈ **3.80 字/秒**，总长 86.53 s。这只表示课堂呈现节奏，**不是**发音速度。
 - 增加停顿不能消除原始语音的超速事实；`docs/11-production-qa-report.md` 的 W1 警告仍保留。
+
+
+---
+
+## M11：分批听检与完整提交（更新后的准确流程）
+
+1. **启动本地工作台**（只绑定 127.0.0.1，默认端口 8765）：
+   ```bash
+   python tools/audio_review_server.py
+   ```
+   用 Chrome/Edge 打开 `http://127.0.0.1:8765/`（只能用这个地址；服务器校验 Host / Origin / CSRF token / Content-Type）。
+2. **分批听检**：每句听完（`played_to_end` 由浏览器 `ended` 事件记录）→ 勾选“我已实际听过本句”→ 给出本句音频质量判定（pass / issue / uncertain / pending）→ 对涉及的口播术语位置逐条判定 → 点 **“保存当前进度”**。
+   - 部分进度可以随时保存（`confirmed_human_listened=false`），关闭页面后重新打开会从服务器结果恢复；
+   - 已给出判定（非 pending）的句子必须已勾选“我已实际听过本句”且播放到结束；“保存当前进度”不要求全局确认。
+3. **全部听完后提交完整听检**：13 句与 17 个口播术语位置全部判定、13 句全部确认、勾选全局确认框 → 点 **“确认全部 13 句并完成听检”**。
+   - 完整提交（`confirmed_human_listened=true`）要求 13 句与 17 个位置全部非 pending、每句 `human_confirmed=true`、`played_to_end=true`、时间戳含时区；页面与服务器都会校验，缺一项会被拒绝。
+   - 完整提交只表示“全部已被人工判定”，不等于“全部通过”；若有 issue，状态为 `REVIEW_REQUIRED`。
+4. **看状态再应用**：
+   ```bash
+   python tools/apply_audio_review.py            # 默认 dry-run，只打印计划（不写文件）
+   python tools/apply_audio_review.py --apply    # 只有完整有效结果才写入 data/pronunciation.json（先备份到 temp/m11-backups/）
+   ```
+   - 只有术语的**全部**实际口播位置均为 `pass` 才写 `verified_in_audio` / `human_reviewed_pass`；
+   - 任一位置 `issue` → `failed_audio_review` / `human_reviewed_issue`（并输出 `REVIEW REQUIRED`）；
+   - `uncertain` 或未完成 → 保持 `pending_audio_test` / `human_review_required`。
+5. **同步发布状态并复验**：
+   ```bash
+   python tools/update_release_status.py --apply
+   python tools/check_audio.py
+   python tools/check_release_state.py
+   python tools/validate_all.py
+   ```
+6. **隐私**：`reports/audio-review-results.json` 已在 `.gitignore` 中，**不会进 Git**；不要在听检人栏或备注里写不希望公开的信息。工作台不自动填写听检人姓名。
+7. **如果发现真实读音错误**：按具体句号记录（哪句、哪个术语位置、听到什么），不要默认整段重做，也不要自动重生成全部 13 句；保持 `issue` 记录，需要重生成时再按原平台/原音色/原模型 + 现有免费额度单独处理并重跑时间轴/合成。
+
+说明：`played_to_end` 只是浏览器检测到音频播放到达结束，`human_confirmed` 是使用者本人确认实际听辨；自动化工具不会替代人耳判断。
