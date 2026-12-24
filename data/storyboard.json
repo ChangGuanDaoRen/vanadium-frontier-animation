@@ -1,0 +1,760 @@
+{
+  "storyboard_version": "v1",
+  "script_version": "v004",
+  "timeline": "data/timeline.json",
+  "fps": 30,
+  "total_frames": 2290,
+  "colors": {
+    "paper": "#F3EFE4",
+    "ink": "#1E1C18",
+    "V2": "#6B4C9A",
+    "V3": "#2E7D5B",
+    "V4": "#2B6CB0",
+    "V5": "#D9A21B",
+    "crossover": "#B23A2E",
+    "proton": "#1F7A8C"
+  },
+  "color_semantics": "颜色只表示钒氧化态：V²⁺(II) 紫 #6B4C9A；V³⁺(III) 绿 #2E7D5B；VO²⁺(IV) 蓝 #2B6CB0；VO₂⁺(V) 黄 #D9A21B；交叉红 #B23A2E 仅用于“抑制/禁止交叉”语义；质子青 #1F7A8C 仅用于质子。图表与结构线使用墨色与中性灰，不使用价态颜色表达其他变量。",
+  "shots": [
+    {
+      "shot_id": "S01",
+      "line_ids": [
+        "L01"
+      ],
+      "label": "L01",
+      "start_sec": 0.0,
+      "end_sec": 4.5,
+      "start_frame": 0,
+      "end_frame": 135,
+      "speech_start_sec": 0.8,
+      "speech_end_sec": 4.5094,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 540,
+          "k": 0.94
+        },
+        "to": {
+          "cx": 960,
+          "cy": 520,
+          "k": 1.06
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "建立全钒液流电池系统：两个电解液储罐、电堆、管路与电解液循环；能量储存在钒电解液里",
+      "objects": [
+        "正极液储罐",
+        "负极液储罐",
+        "电堆",
+        "循环管路",
+        "电解液液面"
+      ],
+      "motion": [
+        "液面轻微波动",
+        "管路中电解液流向虚线流动",
+        "相机自宽景缓慢推近"
+      ],
+      "on_screen_text": [
+        "全钒液流电池",
+        "能量储存在钒电解液里",
+        "正极液",
+        "负极液",
+        "电堆",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-001"
+      ],
+      "visual_constraints": [
+        "示意图，非严格比例",
+        "不把两个电解液罐当作能量储存位置的唯一断言，仅作系统示意"
+      ],
+      "transition": "硬切到价态环"
+    },
+    {
+      "shot_id": "S02",
+      "line_ids": [
+        "L02"
+      ],
+      "label": "L02",
+      "start_sec": 4.5,
+      "end_sec": 8.7667,
+      "start_frame": 135,
+      "end_frame": 263,
+      "speech_start_sec": 4.7594,
+      "speech_end_sec": 8.7561,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 575,
+          "k": 1.1
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "同一种钒靠氧化态变化储存和释放电能：四个价态构成循环，箭头表示充放电方向",
+      "objects": [
+        "四价态环（VO₂⁺/VO²⁺/V³⁺/V²⁺）",
+        "循环箭头",
+        "电子标记",
+        "元素符号 V"
+      ],
+      "motion": [
+        "电子标记沿环移动",
+        "高亮沿充放电方向循环",
+        "相机缓慢推近"
+      ],
+      "on_screen_text": [
+        "同一种钒",
+        "氧化态变化 ↔ 充放电",
+        "VO₂⁺ 五价",
+        "VO²⁺ 四价",
+        "V³⁺ 三价",
+        "V²⁺ 二价",
+        "充电",
+        "放电",
+        "V 钒"
+      ],
+      "evidence_ids": [
+        "E-002"
+      ],
+      "visual_constraints": [
+        "颜色只表示氧化态：V(V) 黄、V(IV) 蓝、V(III) 绿、V(II) 紫",
+        "不让观众误认为不同元素之间的转变"
+      ],
+      "transition": "硬切到两罐对照"
+    },
+    {
+      "shot_id": "S03",
+      "line_ids": [
+        "L03"
+      ],
+      "label": "L03",
+      "start_sec": 8.7667,
+      "end_sec": 14.0333,
+      "start_frame": 263,
+      "end_frame": 421,
+      "speech_start_sec": 9.0061,
+      "speech_end_sec": 14.0217,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 540,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 540,
+          "k": 1.1
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "明确正极液与负极液中的价态与物种：正极液 V(V)/V(IV)，负极液 V(III)/V(II)",
+      "objects": [
+        "正极液罐",
+        "负极液罐",
+        "VO₂⁺ 粒子",
+        "VO²⁺ 粒子",
+        "V³⁺ 粒子",
+        "V²⁺ 粒子"
+      ],
+      "motion": [
+        "罐内离子粒子缓慢漂移",
+        "两罐液面波动",
+        "相机轻推"
+      ],
+      "on_screen_text": [
+        "正极液",
+        "负极液",
+        "正极液 V(V)/V(IV)",
+        "负极液 V(III)/V(II)",
+        "VO₂⁺ 五价",
+        "VO²⁺ 四价",
+        "V³⁺ 三价",
+        "V²⁺ 二价",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-002"
+      ],
+      "visual_constraints": [
+        "VO₂⁺=V(V) 五价、VO²⁺=V(IV) 四价、V³⁺=V(III) 三价、V²⁺=V(II) 二价",
+        "颜色语义固定"
+      ],
+      "transition": "硬切到膜剖面"
+    },
+    {
+      "shot_id": "S04",
+      "line_ids": [
+        "L04"
+      ],
+      "label": "L04",
+      "start_sec": 14.0333,
+      "end_sec": 20.7667,
+      "start_frame": 421,
+      "end_frame": 623,
+      "speech_start_sec": 14.2717,
+      "speech_end_sec": 20.7762,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.14
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "膜的三项功能：隔开正负极液、抑制钒离子交叉、让质子通过以维持电荷平衡",
+      "objects": [
+        "膜剖面",
+        "钒离子（被抑制/回弹）",
+        "质子（示意流线）",
+        "电荷平衡标记"
+      ],
+      "motion": [
+        "钒离子靠近膜后被抑制并回弹",
+        "质子沿流线穿过膜",
+        "相机推近膜"
+      ],
+      "on_screen_text": [
+        "隔膜",
+        "抑制钒离子交叉",
+        "质子通过",
+        "维持电荷平衡",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-003"
+      ],
+      "visual_constraints": [
+        "不表现膜阻断所有物质",
+        "不表现膜只让质子通过",
+        "质子传输只用示意流线"
+      ],
+      "transition": "硬切到权衡示意"
+    },
+    {
+      "shot_id": "S05",
+      "line_ids": [
+        "L05"
+      ],
+      "label": "L05",
+      "start_sec": 20.7667,
+      "end_sec": 26.3667,
+      "start_frame": 623,
+      "end_frame": 791,
+      "speech_start_sec": 21.0262,
+      "speech_end_sec": 26.3552,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.08
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "点明选择性（抑制钒离子交叉）与质子传导之间的权衡往往难以兼得，是趋势不是严格反比",
+      "objects": [
+        "两只工程指针表盘",
+        "相互拉扯的指针",
+        "虚线趋势箭头"
+      ],
+      "motion": [
+        "指针相互反向摆动（受阻尼）",
+        "虚线趋势箭头脉动",
+        "相机轻推"
+      ],
+      "on_screen_text": [
+        "两种性能，往往难以兼得",
+        "抑制钒离子交叉",
+        "保持质子传导",
+        "往往",
+        "难以兼得",
+        "趋势示意，不是严格反比例曲线"
+      ],
+      "evidence_ids": [
+        "E-006"
+      ],
+      "visual_constraints": [
+        "不画严格反比例曲线",
+        "不伪造实验曲线",
+        "使用“往往”，不写绝对定律"
+      ],
+      "transition": "硬切到 NPBI 材料"
+    },
+    {
+      "shot_id": "S06",
+      "line_ids": [
+        "L06"
+      ],
+      "label": "L06",
+      "start_sec": 26.3667,
+      "end_sec": 32.4,
+      "start_frame": 791,
+      "end_frame": 972,
+      "speech_start_sec": 26.6052,
+      "speech_end_sec": 32.4044,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 540,
+          "k": 1.02
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.1
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "引入 2025 年 NPBI 超薄多孔膜：刚性含萘聚苯并咪唑（NPBI），不泛化为普通 PBI",
+      "objects": [
+        "膜样品薄片",
+        "电堆剪影→膜片",
+        "孔隙纹理"
+      ],
+      "motion": [
+        "膜片自电堆抽出并展开",
+        "膜面孔隙细纹渐显",
+        "相机推近膜片"
+      ],
+      "on_screen_text": [
+        "2025 · 超薄多孔膜",
+        "刚性含萘聚苯并咪唑（NPBI）",
+        "NPBI@HEP",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-007"
+      ],
+      "visual_constraints": [
+        "写明完整中文名称，不简写为普通 PBI",
+        "示意图，非严格比例"
+      ],
+      "transition": "硬切到膜结构放大"
+    },
+    {
+      "shot_id": "S07",
+      "line_ids": [
+        "L07"
+      ],
+      "label": "L07",
+      "start_sec": 32.4,
+      "end_sec": 38.2667,
+      "start_frame": 972,
+      "end_frame": 1148,
+      "speech_start_sec": 32.6544,
+      "speech_end_sec": 38.2707,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 580,
+          "k": 1.1
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "膜截面：蛋形大孔之间为致密结构；宽角 X 射线散射（WAXS）估算致密孔约 3.6 Å",
+      "objects": [
+        "蛋形大孔",
+        "致密结构区",
+        "WAXS 曲线与峰位",
+        "孔径标注"
+      ],
+      "motion": [
+        "WAXS 曲线逐点绘出",
+        "峰位引出虚线标注 Q≈1.74 Å⁻¹",
+        "致密区纹理渐显",
+        "相机推近致密区"
+      ],
+      "on_screen_text": [
+        "致密结构 + 蛋形大孔",
+        "蛋形大孔",
+        "致密结构",
+        "宽角 X 射线散射（WAXS）",
+        "Q ≈ 1.74 Å⁻¹",
+        "孔径 ≈ 3.6 Å（WAXS 推算）",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-008"
+      ],
+      "visual_constraints": [
+        "示意图，非严格比例",
+        "3.6 Å 是致密区孔尺寸，不是孔壁厚度",
+        "不宣称为原论文显微图"
+      ],
+      "transition": "硬切到尺寸对照"
+    },
+    {
+      "shot_id": "S08",
+      "line_ids": [
+        "L08"
+      ],
+      "label": "L08",
+      "start_sec": 38.2667,
+      "end_sec": 44.4667,
+      "start_frame": 1148,
+      "end_frame": 1334,
+      "speech_start_sec": 38.5207,
+      "speech_end_sec": 44.4505,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.05
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "四个独立标注：致密孔约 3.6 Å（WAXS 推算）；水合钒离子 >8.1 Å（转引）；水合质子 4.12 Å（转引）；膜厚 1.4 µm",
+      "objects": [
+        "四个独立信息组",
+        "孔径示意",
+        "水合离子示意（转引）",
+        "膜厚标尺"
+      ],
+      "motion": [
+        "四个信息组依次淡入（按旁白语序）",
+        "膜厚标尺延伸",
+        "相机极缓推近"
+      ],
+      "on_screen_text": [
+        "尺寸对照",
+        "NPBI@HEP 致密孔",
+        "≈ 3.6 Å",
+        "（WAXS 推算）",
+        "水合钒离子",
+        "> 8.1 Å",
+        "（转引）",
+        "水合质子",
+        "4.12 Å",
+        "膜厚",
+        "1.4 µm",
+        "示意图，不按比例；水合离子尺寸为论文转引值"
+      ],
+      "evidence_ids": [
+        "E-008",
+        "E-010"
+      ],
+      "visual_constraints": [
+        "示意图，不按比例",
+        "每个尺寸独立标签",
+        "转引值明确标“转引”",
+        "不画严格比例的球体比较",
+        "不画完整水合质子挤过 3.6 Å 孔",
+        "不暗示简单孔径筛分机制"
+      ],
+      "transition": "硬切到作者解释"
+    },
+    {
+      "shot_id": "S09",
+      "line_ids": [
+        "L09"
+      ],
+      "label": "L09",
+      "start_sec": 44.4667,
+      "end_sec": 51.4,
+      "start_frame": 1334,
+      "end_frame": 1542,
+      "speech_start_sec": 44.7005,
+      "speech_end_sec": 51.414,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.02
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.1
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "作者解释：超薄膜厚度与较高亲水性有助于减轻小孔对质子传输的不利影响；标注为作者解释，与实测区分",
+      "objects": [
+        "超薄膜厚度标尺",
+        "亲水表面与水珠",
+        "质子示意流线",
+        "作者解释标签"
+      ],
+      "motion": [
+        "膜厚标尺变薄",
+        "水珠接触角收小",
+        "质子流线变顺",
+        "相机缓慢推近"
+      ],
+      "on_screen_text": [
+        "作者解释",
+        "超薄膜厚度 + 较高亲水性",
+        "超薄膜厚度",
+        "较高亲水性",
+        "有助于减轻小孔对质子传输的不利影响",
+        "作者解释（非直接观测）",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-010"
+      ],
+      "visual_constraints": [
+        "必须标注“作者解释”",
+        "与实测数据用不同线型/颜色区分",
+        "不画成已证实的微观传输路径",
+        "示意图，非严格比例"
+      ],
+      "transition": "硬切到渗透率图表"
+    },
+    {
+      "shot_id": "S10",
+      "line_ids": [
+        "L10"
+      ],
+      "label": "L10",
+      "start_sec": 51.4,
+      "end_sec": 56.8,
+      "start_frame": 1542,
+      "end_frame": 1704,
+      "speech_start_sec": 51.664,
+      "speech_end_sec": 56.8101,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.05
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "VO²⁺ 渗透率对比（对数坐标）：NPBI@HEP 2.28×10⁻⁷、Nafion 212 6.01×10⁻⁵ cm²/h，派生约 1/264；保留渗透池与 1.4 µm 条件",
+      "objects": [
+        "对数坐标柱状图",
+        "两条柱",
+        "派生比值",
+        "条件标注"
+      ],
+      "motion": [
+        "坐标轴绘出",
+        "两条柱按对数长度生长",
+        "派生比值淡入",
+        "相机轻推"
+      ],
+      "on_screen_text": [
+        "VO²⁺ 渗透率",
+        "对数坐标（logarithmic scale）",
+        "Nafion 212",
+        "6.01×10⁻⁵ cm²/h",
+        "NPBI@HEP",
+        "2.28×10⁻⁷ cm²/h",
+        "≈ 1/264（派生值）",
+        "条件：常规渗透池 · VO²⁺ · NPBI@HEP 1.4 µm"
+      ],
+      "evidence_ids": [
+        "E-009"
+      ],
+      "visual_constraints": [
+        "对数坐标必须标注",
+        "不截断基线伪装线性差值",
+        "派生值标注“派生值”",
+        "保留渗透池、VO²⁺、1.4 µm 条件"
+      ],
+      "transition": "硬切到面积电阻"
+    },
+    {
+      "shot_id": "S11",
+      "line_ids": [
+        "L11"
+      ],
+      "label": "L11",
+      "start_sec": 56.8,
+      "end_sec": 62.8,
+      "start_frame": 1704,
+      "end_frame": 1884,
+      "speech_start_sec": 57.0601,
+      "speech_end_sec": 62.8071,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.05
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "面积电阻对比（线性同尺度、零基线）：NPBI@HEP 0.015 Ω·cm²、Nafion 212 0.08 Ω·cm²，约 1/5；注明非质子电导率",
+      "objects": [
+        "线性坐标柱状图",
+        "两条柱",
+        "派生比值",
+        "条件标注"
+      ],
+      "motion": [
+        "坐标轴绘出",
+        "两条柱生长",
+        "比值淡入",
+        "相机轻推"
+      ],
+      "on_screen_text": [
+        "面积电阻（AR）",
+        "非质子电导率",
+        "Nafion 212",
+        "0.08 Ω·cm²",
+        "NPBI@HEP",
+        "0.015 Ω·cm²",
+        "约为对照的 1/5",
+        "同一坐标尺度 · 零基线"
+      ],
+      "evidence_ids": [
+        "E-011"
+      ],
+      "visual_constraints": [
+        "必须标注“面积电阻，非质子电导率”",
+        "同一坐标尺度，零基线",
+        "不夸大差距"
+      ],
+      "transition": "硬切到单电池结果"
+    },
+    {
+      "shot_id": "S12",
+      "line_ids": [
+        "L12"
+      ],
+      "label": "L12",
+      "start_sec": 62.8,
+      "end_sec": 70.0,
+      "start_frame": 1884,
+      "end_frame": 2100,
+      "speech_start_sec": 63.0571,
+      "speech_end_sec": 70.0056,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 560,
+          "k": 1.0
+        },
+        "to": {
+          "cx": 960,
+          "cy": 580,
+          "k": 1.08
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "单电池结果：200 mA/cm² 下 CE 98.57%、EE 81.72%、稳定循环 500 圈；不画成电堆或商业化装置",
+      "objects": [
+        "三个统计块（CE/EE/500 圈）",
+        "EE-循环曲线",
+        "单电池测试台示意"
+      ],
+      "motion": [
+        "曲线沿循环数绘出并趋稳",
+        "统计数字淡入",
+        "相机轻推"
+      ],
+      "on_screen_text": [
+        "单电池 · 200 mA/cm²",
+        "库仑效率 CE",
+        "98.57%",
+        "能量效率 EE",
+        "81.72%",
+        "稳定循环",
+        "500 圈",
+        "单电池结果，非电堆或商业化性能",
+        "示意图，非严格比例"
+      ],
+      "evidence_ids": [
+        "E-012"
+      ],
+      "visual_constraints": [
+        "必须保留“单电池”和“200 mA/cm²”",
+        "不得画成工业电堆或商业化系统",
+        "示意图，非严格比例"
+      ],
+      "transition": "硬切回系统全景"
+    },
+    {
+      "shot_id": "S13",
+      "line_ids": [
+        "L13"
+      ],
+      "label": "L13",
+      "start_sec": 70.0,
+      "end_sec": 76.3333,
+      "start_frame": 2100,
+      "end_frame": 2290,
+      "speech_start_sec": 70.2556,
+      "speech_end_sec": 75.5324,
+      "camera": {
+        "from": {
+          "cx": 960,
+          "cy": 540,
+          "k": 1.08
+        },
+        "to": {
+          "cx": 960,
+          "cy": 540,
+          "k": 0.98
+        },
+        "easing": "easeInOutCubic"
+      },
+      "visual_goal": "结论边界：这只是单电池结果；作者解释待验证；电堆和长期运行仍待检验",
+      "objects": [
+        "系统全景",
+        "单电池高亮",
+        "灰色未点亮的电堆轮廓",
+        "长期运行灰色图标"
+      ],
+      "motion": [
+        "镜头自单电池拉远到系统全景",
+        "电堆与长期运行轮廓保持灰色未点亮",
+        "末帧静止收尾"
+      ],
+      "on_screen_text": [
+        "单电池结果 ≠ 电堆",
+        "这只是单电池结果",
+        "作者解释待检验",
+        "电堆",
+        "长期运行",
+        "待检验"
+      ],
+      "evidence_ids": [
+        "E-012",
+        "E-010"
+      ],
+      "visual_constraints": [
+        "不得把单电池结果扩展成商业化结论",
+        "不得把作者解释画成已证实微观过程",
+        "示意图，非严格比例"
+      ],
+      "transition": "结束，末帧静止"
+    }
+  ]
+}
