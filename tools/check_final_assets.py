@@ -35,11 +35,15 @@ REQUIRED_FILES = [
     "README.md", "docs/12-audio-listening-guide.md", "docs/13-classroom-playback-guide.md",
     "docs/14-reference-and-evidence-sheet.md", "docs/15-classroom-one-page-handout.md",
     "docs/16-classroom-rehearsal-checklist.md", "docs/17-m10-release-and-acceptance-report.md",
+    "docs/18-m11-final-acceptance-hardening-report.md",
     "docs/11-production-qa-report.md", "docs/12-m9-release-report.md",
     "reports/m10-baseline-audit.md", "data/release.json", "data/audio-review-manifest.json",
     "tools/audio-review.html", "tools/audio_review_server.py", "tools/apply_audio_review.py",
+    "tools/audio_review_lib.py", "tools/quality_metrics.py", "tools/release_state.py",
+    "tools/update_release_status.py", "tools/check_release_state.py", "tools/classroom_preflight.py",
     "tools/release_readme.txt", "tools/release_REFERENCES.txt",
-    "tests/test_audio_review.py",
+    "tests/test_audio_review.py", "tests/test_audio_review_server.py",
+    "tests/test_handout_evidence.py", "tests/test_quality_metrics.py", "tests/test_release_assets.py",
 ]
 
 STATIC_RULES = [
@@ -127,10 +131,11 @@ def main() -> int:
         if (v["width"], v["height"]) != (1920, 1080): errors.append(f"mp4 size {v['width']}x{v['height']}")
         if v["pix_fmt"] != "yuv420p": errors.append(f"mp4 pix_fmt {v['pix_fmt']}")
         if v["r_frame_rate"] != "30/1": errors.append(f"mp4 fps {v['r_frame_rate']}")
-        if v.get("color_range") != "tv" or v.get("color_space") != "bt709":
-            errors.append(f"mp4 color range/space not tv/bt709: {v.get('color_range')}/{v.get('color_space')}")
-        if v.get("color_primaries") != "bt709" or v.get("color_transfer") != "bt709":
-            warnings.append(f"mp4 color_primaries={v.get('color_primaries')} color_transfer={v.get('color_transfer')} (stream tagged bt709 space/tv range; primaries/transfer not tagged; media frozen so not re-encoded)")
+        for key in ("color_range", "color_space", "color_primaries", "color_transfer"):
+            want = "tv" if key == "color_range" else "bt709"
+            if v.get(key) != want:
+                errors.append(f"mp4 {key} is {v.get(key)!r}, expected {want!r}")
+        stats["mp4_color"] = f"{v.get('color_range')}/{v.get('color_space')}/{v.get('color_primaries')}/{v.get('color_transfer')}"
         if Number := v.get("nb_frames"):
             if int(Number) != int(tl["total_frames"]):
                 errors.append(f"mp4 nb_frames {Number} != timeline total_frames {tl['total_frames']}")
@@ -259,6 +264,13 @@ def main() -> int:
         stats["zip_size_mb"] = round(zip_path.stat().st_size / 1048576, 2)
         stats["zip_sha256"] = sha(zip_path)
         manifest.append((release.get("zip_path", "dist/release/" + zip_path.name), sha(zip_path)))
+        # previous releases must exist and keep their recorded hashes
+        for prev in release.get("previous_releases", []):
+            pp = ROOT / prev.get("zip_path", "")
+            if not pp.exists():
+                errors.append(f"previous release zip missing: {prev.get('zip_path')}")
+            elif prev.get("zip_sha256") and sha(pp) != prev["zip_sha256"]:
+                errors.append(f"previous release zip hash changed: {prev.get('zip_path')}")
     else:
         errors.append(f"missing release zip {zip_path}")
 

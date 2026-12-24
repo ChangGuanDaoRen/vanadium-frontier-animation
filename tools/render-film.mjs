@@ -96,6 +96,8 @@ execFileSync('ffmpeg', [
   '-i', videoOnly, '-i', audioPath,
   '-map', '0:v:0', '-map', '1:a:0',
   '-c:v', 'copy',
+  // M11: keep BT.709 colour tags on the final container (stream copy otherwise drops primaries/transfer)
+  '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
   '-c:a', 'aac', '-ar', '48000', '-ac', '1', '-b:a', '192k',
   '-movflags', '+faststart', finalTmp,
 ], { stdio: ['ignore', 'inherit', 'inherit'] });

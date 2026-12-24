@@ -1,10 +1,12 @@
-钒前沿动画 · 全钒液流电池的膜（Vanadium Frontier Animation v1.0.1）
+钒前沿动画 · 全钒液流电池的膜（Vanadium Frontier Animation v1.0.2）
 ==================================================================
 
-本压缩包是课堂投影用动画的正式发布包（v1.0.1，2026-12-24）。
-v1.0.1 是在 v1.0.0 基础上补充课堂材料的版本：新增科学引用（REFERENCES.txt）、
-一页式课堂讲义（CLASSROOM-HANDOUT.pdf）、质量说明（QUALITY-NOTES.txt）；
-主视频、旁白音频、字幕与 HTML 母版内容与 v1.0.0 相同（逐字节未变）。
+本压缩包是课堂投影用动画的正式发布包（v1.0.2，2026-12-24）。
+v1.0.2 在 v1.0.1（新增科学引用 REFERENCES.txt、一页式课堂讲义 CLASSROOM-HANDOUT.pdf、
+质量说明 QUALITY-NOTES.txt）基础上，只做了一处容器级元数据修订：主视频 MP4 用
+stream copy 重封装补全 BT.709 色彩标签（color_primaries / color_transfer = bt709）。
+H.264 视频包与 AAC 音频包逐包哈希与 v1.0.1 完全一致——画面与声音没有重新编码；
+旁白 WAV、字幕、HTML、讲义、引用文件均未改动。
 
 【包里有什么】
   vanadium-frontier-animation.mp4      正式成片：1920×1080 / 30 fps / H.264 (yuv420p) / AAC 48 kHz 单声道

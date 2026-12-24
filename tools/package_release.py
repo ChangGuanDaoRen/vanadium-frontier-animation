@@ -29,6 +29,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quality_metrics  # noqa: E402
 ZIP_DATE = (2026, 12, 24, 0, 0, 0)  # fixed timestamp for reproducible archives
 FORBIDDEN_SUFFIX = {".mp3", ".py", ".js", ".mjs", ".ts", ".png", ".jpg", ".jpeg", ".git", ".log", ".tmp"}
 
@@ -42,16 +44,16 @@ def sha_file(p: Path) -> str:
 
 
 def quality_notes(release: dict, pron: list[dict], tl: dict, pacing: dict) -> str:
+    """QUALITY-NOTES.txt generated from computed metrics (tools/quality_metrics.py) — no hardcoded numbers."""
+    m = quality_metrics.compute(ROOT / "data" / "script.json", tl, pacing, pron,
+                                results=quality_metrics.json.loads((ROOT / "reports" / "audio-review-results.json").read_text(encoding="utf-8")) if (ROOT / "reports" / "audio-review-results.json").exists() else None)
     spoken = [t for t in pron if t.get("spoken_in_audio")]
-    verified = [t for t in spoken if t.get("tts_verification_status") == "verified_in_audio"]
-    pending = [t for t in spoken if t.get("tts_verification_status") == "pending_audio_test"]
-    failed = [t for t in spoken if t.get("tts_verification_status") == "failed_audio_review"]
     display = [t for t in pron if not t.get("spoken_in_audio")]
-    speech = tl["speech_total_sec"]
-    total = tl["total_sec"]
-    gaps = tl["gaps_total_sec"]
-    chars = 323
-    lines_slow = ["L08", "L09", "L10", "L11", "L12", "L13"]
+    over = ", ".join(m["lines_over_cap"]) if m["lines_over_cap"] else "（无）"
+    over_txt = "；".join(f"{d['line_id']} {d['chars_per_sec']:.2f}" for d in m["lines_over_cap_detail"]) or "（无）"
+    failed = [t for t in spoken if t.get("tts_verification_status") == "failed_audio_review"]
+    pending = [t for t in spoken if t.get("tts_verification_status") == "pending_audio_test"]
+    verified = [t for t in spoken if t.get("tts_verification_status") == "verified_in_audio"]
     L = []
     L.append("钒前沿动画 · 全钒液流电池的膜 —— 质量说明（QUALITY-NOTES.txt）")
     L.append(f"发布版本：{release['release_version']}    日期：{release['release_date']}")
@@ -59,23 +61,27 @@ def quality_notes(release: dict, pron: list[dict], tl: dict, pacing: dict) -> st
     L.append("")
     L.append("一、成片规格")
     L.append("-" * 72)
-    L.append(f"* 1920x1080 / 30 fps / H.264 yuv420p (tv, bt709) / AAC 48 kHz mono / faststart")
-    L.append(f"* 总长 {total} s（视频 {tl['video_sec']} s，{tl['total_frames']} 帧）")
-    L.append(f"* 语音合计 {speech} s（13 句，未变速、未拉伸）；句间停顿 {gaps} s（0.8-1.4 s 逐句，pacing {pacing['pacing_version']}）；片头/片尾各 {pacing['head_sec']} s")
-    L.append(f"* 逐句 WAV 48 kHz 单声道 PCM；母版 audio/vanadium_voiceover_48k_mono.wav")
+    L.append("* 1920x1080 / 30 fps / H.264 yuv420p (tv, bt709 incl. primaries/transfer) / AAC 48 kHz mono / faststart")
+    L.append(f"* 总长 {tl['total_sec']} s（视频 {tl['video_sec']} s，{m['total_frames']} 帧）")
+    L.append(f"* 语音合计 {m['speech_total_sec']} s（{len(m['lines'])} 句，未变速、未拉伸）；句间停顿 {m['gaps_total_sec']} s（0.8-1.4 s 逐句，pacing {pacing['pacing_version']}）；片头/片尾各 {m['head_sec']}/{m['tail_sec']} s")
+    L.append("* 逐句 WAV 48 kHz 单声道 PCM；母版 audio/vanadium_voiceover_48k_mono.wav")
+    if release.get("media_container_metadata_changed") and not release.get("encoded_streams_changed"):
+        L.append("* 本版本 MP4 仅做容器级元数据修订（stream copy 重封装补全 bt709 primaries/transfer）：H.264/AAC 编码包逐包哈希一致，未重新编码")
     L.append("")
     L.append("二、旁白语速（原始语音，事实）")
     L.append("-" * 72)
-    L.append(f"* 汉字数 {chars}；原始语音片段平均语速 = {chars/speech:.2f} 字/秒（{chars} / {speech} s）")
-    L.append(f"* {'、'.join(lines_slow)} 六句原始语速 4.72–5.05 字/秒，仍超过 4.5 字/秒的课堂硬上限")
-    L.append(f"* 含句间停顿的整体课堂呈现节奏 = {chars/(speech+gaps):.2f} 字/秒（此指标含停顿，不是发音速度）")
+    L.append(f"* 汉字数 {m['total_chars']}；原始语音片段平均语速 = {m['avg_speech_rate']:.2f} 字/秒（{m['total_chars']} / {m['speech_total_sec']} s）")
+    L.append(f"* 超过 {m['speech_rate_cap']} 字/秒硬上限的句子（{len(m['lines_over_cap'])} 句）：{over}")
+    L.append(f"* 逐句超限值：{over_txt}")
+    L.append(f"* 最快句 {m['fastest_line']['line_id']} {m['fastest_line']['chars_per_sec']:.2f} 字/秒；最慢句 {m['slowest_line']['line_id']} {m['slowest_line']['chars_per_sec']:.2f} 字/秒")
+    L.append(f"* 含句间停顿的整体课堂呈现节奏 = {m['presentation_rate']:.2f} 字/秒（此指标含停顿，不是发音速度）")
     L.append("")
     L.append("三、停顿做了什么、没做什么")
     L.append("-" * 72)
-    L.append("* M9 把句间停顿从 0.25 s 逐句改为 0.8-1.4 s（共 13.2 s），只改善包含停顿的整体课堂呈现节奏")
+    L.append(f"* M9 把句间停顿从 0.25 s 逐句改为 0.8-1.4 s（共 {m['gaps_total_sec']} s），只改善包含停顿的整体课堂呈现节奏")
     L.append("* 停顿不能降低熊大 TTS 的发音速度；原始 13 条语音逐字节未改动")
     L.append("* 没有使用 atempo / 拉伸 / 变速；没有付费调速；未重新生成配音")
-    L.append("* 该语速偏差（warning）仍然存在，未通过修改事实或伪造读数消除")
+    L.append("* 该语速偏差（warning W1）仍然存在，未通过修改事实或伪造读数消除")
     L.append("")
     L.append("四、音频检查：两类 QC 必须分开看")
     L.append("-" * 72)
@@ -84,12 +90,12 @@ def quality_notes(release: dict, pron: list[dict], tl: dict, pacing: dict) -> st
     L.append("  [x] 13 条逐句 48 kHz WAV 格式与时长一致；母版 WAV 时长 = 视频时长")
     L.append("  [x] 峰值 -1.7~-3.4 dB，无 0 dB 削波；电平一致；无意外静音（停顿为数字静音）")
     L.append("未完成（需要人耳，自动检查不能替代）：")
-    L.append("  [ ] 实际词语发音是否正确  [ ] 专业术语是否读错")
+    L.append("  [ ] 实际词语发音是否正确  [ ] 专业术语是否读错  [ ] 整句音频质量（截断/爆音/异常停顿）人工确认")
     L.append("")
     L.append("五、人工听检状态（以项目 data/pronunciation.json 与 reports/audio-review-results.json 为准）")
     L.append("-" * 72)
-    L.append(f"* 口播术语 {len(spoken)} 个：verified_in_audio={len(verified)}，pending={len(pending)}，failed={len(failed)}")
-    L.append(f"* 仅屏幕显示、不口播术语 {len(display)} 个（cm²/h、CE、2.28×10⁻⁷）：not_spoken / not_applicable_display_only")
+    L.append(f"* 口播术语 {m['spoken_term_count']} 个：verified_in_audio={len(verified)}，pending={len(pending)}，failed={len(failed)}")
+    L.append(f"* 仅屏幕显示、不口播术语 {m['display_only_term_count']} 个（cm²/h、CE、2.28×10⁻⁷）：not_spoken / not_applicable_display_only")
     if failed:
         L.append(f"* 状态：REVIEW REQUIRED —— 人工听检发现问题的术语：{', '.join(t['term_id'] for t in failed)}")
     elif pending:
@@ -112,6 +118,7 @@ def quality_notes(release: dict, pron: list[dict], tl: dict, pacing: dict) -> st
     L.append("* 无背景音乐；MP4 不烧录字幕（字幕为独立 SRT；HTML 仅预览式字幕开关）")
     L.append("* HTML 母版（index.html）不含音频、无外部资源；不是带声音的播放源")
     L.append("* 原始 MP3、开发源码、临时帧、ZIP 本身不在本发布包内")
+    L.append("* 真实教室投影/音响/后排可读性尚未由用户现场测试（CLASSROOM HARDWARE TEST PENDING）")
     return "\n".join(L) + "\n"
 
 
@@ -170,12 +177,20 @@ def main() -> int:
     sums = "\n".join(f"{sha_bytes(data)}  {arc}" for arc, _, data, _ in payload) + "\n"
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    if out.exists():
-        out.unlink()
-    with zipfile.ZipFile(out, "w") as z:
+    tmp_out = out.with_name(out.name + ".tmp")
+    if tmp_out.exists():
+        tmp_out.unlink()
+    with zipfile.ZipFile(tmp_out, "w") as z:
         for arc, _, data, comp in payload:
             z.writestr(build_zipinfo(f"{root_name}/{arc}", comp), data)
         z.writestr(build_zipinfo(f"{root_name}/SHA256SUMS.txt", zipfile.ZIP_DEFLATED), sums)
+    # validate temp zip before replacing the previous release zip
+    with zipfile.ZipFile(tmp_out, "r") as _z:
+        if _z.testzip() is not None:
+            tmp_out.unlink()
+            print("FAIL: temp zip CRC failure; previous zip left untouched")
+            return 1
+    tmp_out.replace(out)
 
     # ---- post-checks: CRC, entries, extract, compare ----
     errors: list[str] = []
@@ -211,14 +226,18 @@ def main() -> int:
     if version not in rd:
         errors.append("README.txt does not mention release version")
     refs = (er / "REFERENCES.txt").read_text(encoding="utf-8")
-    for needle in ("S-001", "S-002", "S-003", "10.1007/s12209-025-00435-3", "10.1002/adma.202402090", "10.1007/s40820-025-01736-x", "S-004"):
-        if needle == "S-004":
-            if "S-004" in refs:
-                errors.append("S-004 (unverified) must not appear in REFERENCES.txt")
-        elif needle not in refs:
-            errors.append(f"REFERENCES.txt missing {needle}")
+    srcs = {s["source_id"]: s for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))}
+    for sid in ("S-001", "S-002", "S-003"):
+        if sid not in refs:
+            errors.append(f"REFERENCES.txt missing {sid}")
+        elif srcs[sid]["doi"] not in refs:
+            errors.append(f"REFERENCES.txt DOI for {sid} does not match sources.json")
+        elif srcs[sid]["title"] not in refs:
+            errors.append(f"REFERENCES.txt title for {sid} does not match sources.json")
+    if "S-004" in refs:
+        errors.append("S-004 (unverified) must not appear in REFERENCES.txt")
     qtxt = (er / "QUALITY-NOTES.txt").read_text(encoding="utf-8")
-    for needle in ("4.50", "4.72", "3.80", "13.2", "PENDING" if pron[0].get("tts_verification_status") == "pending_audio_test" else "ALL VERIFIED"):
+    for needle in ("4.50", "3.80", "13.2", "PENDING" if any(t.get("tts_verification_status") == "pending_audio_test" for t in pron) else "ALL VERIFIED"):
         if needle not in qtxt:
             errors.append(f"QUALITY-NOTES.txt missing {needle}")
 

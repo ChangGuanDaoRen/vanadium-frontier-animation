@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "release_version": "v1.0.1",
+  "schema_version": "1.1",
+  "release_version": "v1.0.2",
   "release_date": "2026-12-24",
   "script_version": "v004",
   "pacing_version": "p1",
@@ -16,20 +16,34 @@
   "references_doc": "docs/14-reference-and-evidence-sheet.md",
   "references_txt": "tools/release_REFERENCES.txt",
   "release_notes_doc": "docs/17-m10-release-and-acceptance-report.md",
-  "zip_name": "vanadium-frontier-animation-v1.0.1.zip",
-  "zip_path": "dist/release/vanadium-frontier-animation-v1.0.1.zip",
-  "zip_root": "vanadium-frontier-animation-v1.0.1",
+  "zip_name": "vanadium-frontier-animation-v1.0.2.zip",
+  "zip_path": "dist/release/vanadium-frontier-animation-v1.0.2.zip",
+  "zip_root": "vanadium-frontier-animation-v1.0.2",
   "audio_review_status": "PENDING",
   "warnings": [
-    "W1: original narration speech rate 4.50 chars/s overall; L08-L13 (4.72-5.05 chars/s) exceed the 4.5 chars/s classroom cap; M9 pauses (13.2 s) only improve overall presentation pace to ~3.80 chars/s and do not change speech rate",
-    "W2: human audio review pending (14 spoken terms remain pending_audio_test / human_review_required until a person listens via tools/audio-review.html and runs apply_audio_review.py --apply)"
+    "W1: original narration speech rate 4.50 chars/s overall; L08, L09, L10, L11, L12, L13 (4.72-5.05 chars/s) exceed the 4.5 chars/s classroom cap; M9 pauses (13.2 s) only improve overall presentation pace to 3.80 chars/s and do not change speech rate",
+    "W2: human audio review pending (14/14 spoken terms still pending_audio_test / human_review_required until a person listens via tools/audio-review.html and runs apply_audio_review.py --apply)",
+    "W7: classroom hardware test pending (real projector / speakers / back-row audibility must be checked by the user with docs/16-classroom-rehearsal-checklist.md)"
   ],
   "previous_releases": [
     {
       "release_version": "v1.0.0",
       "zip_path": "dist/release/vanadium-frontier-animation-v1.0.0.zip",
-      "keep": true,
-      "note": "M9 package kept unchanged for rollback/history"
+      "zip_sha256": "03f004e4bfc30cf52f67698a0a2deda9140152330f6108d57f32c5def64ad99b",
+      "status": "kept (superseded)"
+    },
+    {
+      "release_version": "v1.0.1",
+      "zip_path": "dist/release/vanadium-frontier-animation-v1.0.1.zip",
+      "zip_sha256": "7fdf6089de40abfa3e746bf558b1547b75ff12e9c09a3bd5f1238719c7d94e9f",
+      "status": "kept (superseded; MP4 color_primaries/color_transfer untagged)"
     }
-  ]
+  ],
+  "media_container_metadata_changed": true,
+  "encoded_streams_changed": false,
+  "visual_content_changed": false,
+  "audio_content_changed": false,
+  "media_note": "MP4 container metadata only: stream-copy remux (-c copy) added colr primaries/transfer = bt709 (color_range=tv, color_space=bt709 already present). H.264 2596 packets and AAC 4058 packets: identical PTS/DTS/duration/size/SHA-256 payload hashes before vs after; decoded framemd5 identical (2596 video frames, 4057 audio frames). Audio master WAV, SRT, HTML, per-line WAVs, timeline, storyboard, pacing unchanged.",
+  "media_remux_verified": "2026-12-24 (ffprobe -show_packets -show_data_hash sha256 + framemd5 diff; original kept at temp/m11-baseline/vanadium-frontier-animation-v1.0.1.mp4)",
+  "classroom_hardware_test_status": "PENDING"
 }

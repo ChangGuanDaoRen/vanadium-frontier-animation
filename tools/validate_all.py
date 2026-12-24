@@ -63,19 +63,19 @@ def main() -> int:
     rows = []  # (label, code, status, detail)
     ok_all = True
 
-    for name in ["check_evidence", "check_script", "check_audio", "check_timeline", "check_storyboard", "check_final_assets"]:
+    for name in ["check_evidence", "check_script", "check_audio", "check_timeline", "check_storyboard", "check_final_assets", "check_release_state"]:
         code, out = run([sys.executable, f"tools/{name}.py"])
         head = out.splitlines()[0] if out else ""
         status = "PASS" if code == 0 else "FAIL"
         detail = head
         if name == "check_audio":
-            m = re.search(r"AUDIO_REVIEW=(\S+)", out)
+            m = re.search(r"OVERALL_AUDIO_REVIEW=(\S+)", out) or re.search(r"AUDIO_REVIEW=(\S+)", out)
             if m:
                 st = m.group(1)
                 detail = f"{head}; AUDIO_REVIEW={st}"
                 if st == "PENDING":
                     rows.append((f"python tools/{name}.py", code, "WARNING" if code == 0 else "FAIL",
-                                 f"{head}; AUDIO HUMAN REVIEW PENDING (14 spoken terms not yet human-reviewed)"))
+                                 f"{head}; AUDIO HUMAN REVIEW PENDING (spoken terms not yet human-reviewed)"))
                     if code != 0:
                         ok_all = False
                     continue
