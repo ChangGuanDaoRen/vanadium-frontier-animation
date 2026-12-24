@@ -13,7 +13,11 @@
       "E-002"
     ],
     "notes": "不得读成四价；VO₂⁺ 中 V 为 +5。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "五价（L03 口播“正极液是五价和四价钒”，公式 VO₂⁺ 本身不朗读）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-002",
@@ -31,7 +35,11 @@
       "E-009"
     ],
     "notes": "不得读成五价；VO²⁺ 中 V 为 +4。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "四价钒酰离子（L10 口播“四价钒酰离子渗透率”；L03 口播“四价”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-003",
@@ -47,7 +55,11 @@
       "E-002"
     ],
     "notes": "V³⁺ 中 V 为 +3。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "三价（L03 口播“负极液是三价和二价钒”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-004",
@@ -63,7 +75,11 @@
       "E-002"
     ],
     "notes": "V²⁺ 中 V 为 +2。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "二价（L03 口播“三价和二价钒”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-005",
@@ -78,7 +94,11 @@
       "E-007"
     ],
     "notes": "论文全称 rigid naphthalene-containing polybenzimidazole；不可简称为普通 PBI。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "刚性含萘聚苯并咪唑（L06 全称口播）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-006",
@@ -95,7 +115,11 @@
       "E-011"
     ],
     "notes": "Nafion 为商品名，中文读法统一为“纳菲昂”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "纳菲昂二一二（L10、L11 口播）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-007",
@@ -111,7 +135,11 @@
       "E-008"
     ],
     "notes": "1 Å = 0.1 nm；TTS 不读字母 A。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "埃（L07“三点六埃”、L08“三点六埃”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-008",
@@ -127,7 +155,11 @@
       "E-010"
     ],
     "notes": "TTS 不读“mu m”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "微米（L08“膜厚仅一点四微米”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-009",
@@ -142,7 +174,11 @@
       "E-008"
     ],
     "notes": "首次出现读全称；不要读成单个字母串。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "宽角 X 射线散射（L07 全称口播）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-010",
@@ -157,7 +193,11 @@
       "E-011"
     ],
     "notes": "不读“omega cm2”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "欧姆平方厘米（L11“零点零一五欧姆平方厘米”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-011",
@@ -172,7 +212,11 @@
       "E-012"
     ],
     "notes": "不读字母缩写。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "毫安每平方厘米（L12“二百毫安每平方厘米”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-012",
@@ -187,7 +231,11 @@
       "E-009"
     ],
     "notes": "不读“cm2 per h”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "not_spoken",
+    "spoken_in_audio": false,
+    "spoken_rendering": "不口播（仅屏幕显示）",
+    "audio_review_status": "not_applicable_display_only",
+    "audio_review_note": "该术语/数值只在屏幕显示，旁白未朗读，不需要音频听辨。"
   },
   {
     "term_id": "T-013",
@@ -202,7 +250,11 @@
       "E-012"
     ],
     "notes": "当前 L12 旁白只读能量效率；若后续加入 CE，使用本读法。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "not_spoken",
+    "spoken_in_audio": false,
+    "spoken_rendering": "不口播（仅屏幕显示）",
+    "audio_review_status": "not_applicable_display_only",
+    "audio_review_note": "该术语/数值只在屏幕显示，旁白未朗读，不需要音频听辨。"
   },
   {
     "term_id": "T-014",
@@ -217,7 +269,11 @@
       "E-012"
     ],
     "notes": "L12 旁白读“能量效率”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "能量效率（L12“能量效率百分之八十一点七二”）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-015",
@@ -232,7 +288,11 @@
       "E-009"
     ],
     "notes": "画面保留精确值；当前旁白只说相对倍数“二百六十四分之一”。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "not_spoken",
+    "spoken_in_audio": false,
+    "spoken_rendering": "不口播（仅屏幕显示）",
+    "audio_review_status": "not_applicable_display_only",
+    "audio_review_note": "该术语/数值只在屏幕显示，旁白未朗读，不需要音频听辨。"
   },
   {
     "term_id": "T-016",
@@ -247,7 +307,11 @@
       "E-009"
     ],
     "notes": "由 6.01×10⁻⁵ / 2.28×10⁻⁷ ≈ 263.6 取整；不是论文直接给出的倍数。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "二百六十四分之一（L10 口播）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   },
   {
     "term_id": "T-017",
@@ -262,6 +326,10 @@
       "E-011"
     ],
     "notes": "由 0.08 / 0.015 ≈ 5.33 得到的约数；论文表述为 approximately five times lower。",
-    "tts_verification_status": "pending_audio_test"
+    "tts_verification_status": "pending_audio_test",
+    "spoken_in_audio": true,
+    "spoken_rendering": "五分之一（L11 口播）",
+    "audio_review_status": "human_review_required",
+    "audio_review_note": "M9 客观文件检查通过（格式/时长/削波/静音），但未人工听检、未运行 ASR；需按 docs/12-audio-listening-guide.md 人工听辨后再改状态。"
   }
 ]

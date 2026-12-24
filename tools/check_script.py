@@ -400,8 +400,21 @@ def main() -> int:
             for field in ("display_form", "tts_form", "pronunciation", "usage_context", "notes"):
                 if not isinstance(term.get(field), str) or not term.get(field, "").strip():
                     err(tid, f"missing {field}")
-            if term.get("tts_verification_status") != "pending_audio_test":
-                err(tid, "tts_verification_status must remain pending_audio_test until M4 audio QC")
+            spoken = term.get("spoken_in_audio")
+            if not isinstance(spoken, bool):
+                err(tid, "spoken_in_audio must be boolean")
+            if spoken is True:
+                if term.get("tts_verification_status") != "pending_audio_test":
+                    err(tid, "spoken term must stay pending_audio_test until human listening review")
+                if term.get("audio_review_status") != "human_review_required":
+                    err(tid, "spoken term must have audio_review_status=human_review_required (no ASR/human listening done)")
+                if not isinstance(term.get("spoken_rendering"), str) or not term.get("spoken_rendering").strip():
+                    err(tid, "spoken term must describe spoken_rendering")
+            else:
+                if term.get("tts_verification_status") != "not_spoken":
+                    err(tid, "display-only term must have tts_verification_status=not_spoken")
+                if term.get("audio_review_status") != "not_applicable_display_only":
+                    err(tid, "display-only term must have audio_review_status=not_applicable_display_only")
             for field in ("related_line_ids", "related_evidence_ids"):
                 if not isinstance(term.get(field), list):
                     err(tid, f"{field} must be an array")

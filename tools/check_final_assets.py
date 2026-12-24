@@ -20,8 +20,14 @@ WAV = ROOT / "dist" / "audio" / "vanadium_voiceover_48k_mono.wav"
 SRT = ROOT / "dist" / "vanadium-frontier-animation.srt"
 TIMELINE = ROOT / "data" / "timeline.json"
 STORYBOARD = ROOT / "data" / "storyboard.json"
+PACING = ROOT / "data" / "pacing.json"
 LINES_DIR = ROOT / "dist" / "audio" / "lines"
 SUMS = ROOT / "dist" / "SHA256SUMS.txt"
+ZIP = ROOT / "dist" / "release" / "vanadium-frontier-animation-v1.0.0.zip"
+DOCS_REQUIRED = [
+    "README.md", "docs/12-audio-listening-guide.md", "docs/13-classroom-playback-guide.md",
+    "docs/12-m9-release-report.md", "docs/11-production-qa-report.md",
+]
 
 STATIC_RULES = [
     (r"<img\b", "<img> tag"),
@@ -133,12 +139,50 @@ def main() -> int:
         manifest.append(("dist/vanadium-frontier-animation.srt", sha(SRT)))
 
     # data files
-    for name, p in (("data/timeline.json", TIMELINE), ("data/storyboard.json", STORYBOARD)):
+    for name, p in (("data/timeline.json", TIMELINE), ("data/storyboard.json", STORYBOARD), ("data/pacing.json", PACING)):
         if not p.exists():
             errors.append(f"missing {name}")
         else:
             json.loads(p.read_text(encoding="utf-8"))
             manifest.append((name, sha(p)))
+
+    # required docs
+    for rel in DOCS_REQUIRED:
+        if not (ROOT / rel).exists():
+            errors.append(f"missing {rel}")
+
+    # release zip: exists, CRC ok, contents match sources, has SHA256SUMS.txt
+    zip_ok = ZIP.exists()
+    stats["zip_present"] = zip_ok
+    if zip_ok:
+        import zipfile
+        with zipfile.ZipFile(ZIP, "r") as z:
+            bad = z.testzip()
+            if bad is not None:
+                errors.append(f"zip CRC failure: {bad}")
+            names = z.namelist()
+            root_dir = "vanadium-frontier-animation-v1.0.0/"
+            want = {
+                root_dir + "README.txt": ROOT / "tools" / "release_readme.txt",
+                root_dir + "index.html": HTML,
+                root_dir + "vanadium-frontier-animation.mp4": MP4,
+                root_dir + "vanadium-frontier-animation.srt": SRT,
+                root_dir + "audio/vanadium_voiceover_48k_mono.wav": WAV,
+            }
+            for arc, src in want.items():
+                if arc not in names:
+                    errors.append(f"zip missing entry {arc}")
+                    continue
+                if hashlib.sha256(z.read(arc)).hexdigest() != sha(src):
+                    errors.append(f"zip entry hash mismatch {arc}")
+            if (root_dir + "SHA256SUMS.txt") not in names:
+                errors.append("zip missing SHA256SUMS.txt")
+        stats["zip_size_mb"] = round(ZIP.stat().st_size / 1048576, 2)
+        stats["zip_sha256"] = sha(ZIP)[:16] + "…"
+        stats["zip_entries"] = len(names)
+        manifest.append(("dist/release/vanadium-frontier-animation-v1.0.0.zip", sha(ZIP)))
+    else:
+        errors.append(f"missing release zip {ZIP}")
 
     # write manifest
     lines = [f"{h}  {n}" for n, h in manifest]
