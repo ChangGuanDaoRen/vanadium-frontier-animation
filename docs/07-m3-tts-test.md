@@ -38,13 +38,15 @@ codec_name=mp3  sample_rate=44100  channels=1  channel_layout=mono  bit_rate=128
 
 ## 4. 与既有文件的关系
 
-- `data/script.json` 仍为 `v002`、`proposal_status=pending_user_approval`；本次决定不构成对 D1–D4 的批准。
+- `data/script.json` 为 `v003`、`proposal_status=pending_user_approval`（M2.2 收尾稿，待用户批准）；本次决定不构成对 D1–D4 的批准。
 - `data/pronunciation.json` 的 `tts_verification_status` 仍为 `pending_audio_test`：本次只验证了链路与格式，**没有逐术语核对发音**；「钒酰」「纳菲昂」「刚性含萘聚苯并咪唑」等尚未听辨确认。
 - D5（Fish Audio 付费授权）由本次决定替代：不充值、不走 API。
 
 ## 5. 下一步（M4）
 
-1. 用「熊大 + S3 Pro」逐条生成 L01–L13。
-2. 每条下载后立刻 `ffprobe` 校验采样率/声道/时长，并记录积分变化与文件哈希。
-3. 用真实音频时长写 `data/timeline.json`，再本地重采样为 48 kHz 母版；不得用文本估算时间轴。
+执行方案见 `docs/08-m4-audio-production-plan.md`（本阶段只写方案，未执行）。要点：
+
+1. 待用户批准 v003 后，用「熊大 + S3 Pro」逐条生成 L01–L13。
+2. 每条下载后立刻 `ffprobe` 校验采样率/声道/时长，并记录积分变化与文件哈希；一次两段时逐段试听择一。
+3. 用真实音频时长写 `data/timeline.json`，再本地重采样为 48 kHz 母版；不得用文本估算时间轴，不得变速。
 4. 逐术语听辨，把 `pronunciation.json` 的 `pending_audio_test` 改为实测结论。

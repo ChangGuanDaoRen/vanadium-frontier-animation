@@ -99,8 +99,8 @@ def main() -> int:
     ev_map = {e.get("evidence_id"): e for e in evidence if isinstance(e, dict)}
 
     # 2. Top-level script fields
-    if script.get("script_version") != "v002":
-        err("script", f"script_version expected v002, got {script.get('script_version')!r}")
+    if script.get("script_version") != "v003":
+        err("script", f"script_version expected v003, got {script.get('script_version')!r}")
     if script.get("proposal_status") != "pending_user_approval":
         err("script", "proposal_status must remain pending_user_approval (do not mark approved)")
     if script.get("assumed_topic") != "direction_A":
@@ -262,16 +262,26 @@ def main() -> int:
             check(any(w in tts for w in ("往往", "通常", "可能")), "L05 must hedge the trade-off (往往/通常/可能)")
             check(not any(w in tts for w in ("必然", "一定", "总是")), "L05 must not use absolute wording")
             check("越" not in tts, "L05 must not use strict 越...越... proportionality")
+            check(not any(w in tts for w in ("挡住", "阻断", "完全挡住")), "L05 must not describe the membrane as completely blocking vanadium ions")
+            check("抑制钒离子交叉" in tts, "L05 tts_text must use 抑制钒离子交叉, consistent with L04")
+            check("保持质子传导" in tts, "L05 tts_text must contain 保持质子传导")
         if lid == "L06":
             check("刚性含萘聚苯并咪唑" in tts, "L06 tts_text must spell out rigid naphthalene-containing polybenzimidazole")
             check("刚性含萘聚苯并咪唑" in display, "L06 display_text must give the Chinese full name")
         if lid == "L08":
-            for needle in ("3.6", "8.1", "4.12", "1.4", "转引"):
+            for needle in ("3.6", "8.1", "4.12", "1.4", "转引", "WAXS"):
                 check(needle in display, f"L08 display_text must contain {needle!r}")
             check("<" not in display, "L08 display_text must not use ambiguous < comparisons")
+            check("转引" in tts, "L08 tts_text must state that the hydrated-ion sizes are cited values (转引)")
+            check("水合离子" in tts, "L08 tts_text must name the hydrated ions")
+            check("一点四微米" in tts, "L08 tts_text must state the 1.4 µm membrane thickness")
+            check("致密孔" in tts, "L08 tts_text must refer to the dense-structure pores")
+            check(not any(w in tts for w in ("挡住", "筛")), "L08 tts_text must not describe a simple sieving mechanism")
         if lid == "L09":
             check("作者" in tts, "L09 must attribute the explanation to the authors")
             check("亲水性" in tts, "L09 tts_text must mention hydrophilicity")
+            check("超薄" in tts and "膜厚" in tts, "L09 tts_text must mention ultralow membrane thickness")
+            check("有助于" in tts, "L09 tts_text must keep the hedged wording 有助于")
         if lid == "L10":
             for needle in ("2.28", "6.01", "VO²⁺", "Nafion 212", "264"):
                 check(needle in display, f"L10 display_text must contain {needle!r}")
@@ -379,7 +389,7 @@ def main() -> int:
                 if not isinstance(term.get(field), str) or not term.get(field, "").strip():
                     err(tid, f"missing {field}")
             if term.get("tts_verification_status") != "pending_audio_test":
-                err(tid, "tts_verification_status must remain pending_audio_test until M3 audio test")
+                err(tid, "tts_verification_status must remain pending_audio_test until M4 audio QC")
             for field in ("related_line_ids", "related_evidence_ids"):
                 if not isinstance(term.get(field), list):
                     err(tid, f"{field} must be an array")
@@ -424,6 +434,7 @@ def main() -> int:
     duration_budget = "PASS" if 85 <= computed_total <= 95 else "FAIL"
     if duration_budget == "FAIL":
         err("script", f"estimated total duration {computed_total}s outside 85-95s")
+    duration_target = "PASS" if 89 <= computed_total <= 92 else "OUT_OF_TARGET"
 
     # 5.1 Narration doc must mirror the JSON table (line id, tts_text, display_text).
     doc_text = NARRATION_DOC_PATH.read_text(encoding="utf-8") if NARRATION_DOC_PATH.exists() else ""
@@ -479,6 +490,7 @@ def main() -> int:
         "estimated_speech_duration": f"{computed_speech:.2f}s",
         "estimated_total_duration": f"{computed_total:.2f}s",
         "duration_budget": duration_budget,
+        "duration_target_89_92": duration_target,
     }
 
     if errors:

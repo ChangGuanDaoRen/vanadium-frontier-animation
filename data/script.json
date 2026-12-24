@@ -1,21 +1,21 @@
 {
-  "script_version": "v002",
+  "script_version": "v003",
   "proposal_status": "pending_user_approval",
   "assumed_topic": "direction_A",
   "target_duration_sec": 90,
   "target_duration_status": "proposed",
-  "estimated_total_speech_sec": 90.0,
-  "estimated_total_duration_sec": 94.6,
+  "estimated_total_speech_sec": 87.3,
+  "estimated_total_duration_sec": 91.9,
   "fps": 30,
   "planning_speech_rate_chars_per_sec": 3.7,
-  "notes": "v002 为 M2.1 科学表达修订稿；90 秒与方向 A 仍为提案，尚未获用户批准。实际 TTS 时长待 M3 授权后测量。",
+  "notes": "v003 为 M2.2 科学表达收尾稿；90 秒与方向 A 仍为提案，尚未获用户批准。完整旁白的实际时长将在 M4 正式配音阶段测量。",
   "lines": [
     {
       "line_id": "L01",
       "section_id": "hook",
       "order": 1,
       "display_text": "全钒液流电池：能量储存在钒电解液中",
-      "tts_text": "全钒液流电池，把能量储存在钒电解液里。",
+      "tts_text": "全钒液流电池，能量储存在钒电解液里。",
       "subtitle_text": "全钒液流电池：能量储存在钒电解液",
       "evidence_ids": [
         "E-001"
@@ -24,8 +24,8 @@
       "factual": true,
       "visual_intent": "两个电解液罐与电堆的全景，液面缓慢流动，镜头从电解液罐推向电堆；系统示意图标注“示意图，非严格比例”",
       "pronunciation_notes": [],
-      "char_count": 17,
-      "est_seconds": 4.59,
+      "char_count": 16,
+      "est_seconds": 4.32,
       "status": "draft"
     },
     {
@@ -53,7 +53,7 @@
       "section_id": "context",
       "order": 3,
       "display_text": "正极液 V(V)/V(IV)；负极液 V(III)/V(II)",
-      "tts_text": "正极液里是五价和四价钒，负极液里是三价和二价钒。",
+      "tts_text": "正极液是五价和四价钒，负极液是三价和二价钒。",
       "subtitle_text": "正极液 V(V)/V(IV)；负极液 V(III)/V(II)",
       "evidence_ids": [
         "E-002"
@@ -64,8 +64,8 @@
       "pronunciation_notes": [
         "VO₂⁺ 为五价，VO²⁺ 为四价；V³⁺ 三价，V²⁺ 二价"
       ],
-      "char_count": 22,
-      "est_seconds": 5.95,
+      "char_count": 20,
+      "est_seconds": 5.41,
       "status": "draft"
     },
     {
@@ -73,7 +73,7 @@
       "section_id": "problem",
       "order": 4,
       "display_text": "膜：隔开正负极液 · 抑制钒离子交叉 · 质子传导维持电荷平衡",
-      "tts_text": "正负极电解液隔着膜：既要抑制钒离子交叉，又要让质子通过，维持电荷平衡。",
+      "tts_text": "正负极液隔着膜：既要抑制钒离子交叉，又要让质子通过，维持电荷平衡。",
       "subtitle_text": "膜：抑制钒离子交叉，允许质子传导",
       "evidence_ids": [
         "E-003"
@@ -84,28 +84,29 @@
       "pronunciation_notes": [
         "质子传导用于维持电荷平衡，不是简单“只让质子过”"
       ],
-      "char_count": 31,
-      "est_seconds": 8.38,
+      "char_count": 29,
+      "est_seconds": 7.84,
       "status": "draft"
     },
     {
       "line_id": "L05",
       "section_id": "problem",
       "order": 5,
-      "display_text": "膜的两难：选择性 vs 导电性，往往难以兼得",
-      "tts_text": "但膜要挡住钒离子，又要保持质子传导，这两种性能往往难以兼得。",
-      "subtitle_text": "挡钒 vs 质子传导：往往难以兼得",
+      "display_text": "膜的两难：抑制钒离子交叉 vs 保持质子传导，往往难以兼得",
+      "tts_text": "但膜要抑制钒离子交叉，又要保持质子传导，往往难以兼得。",
+      "subtitle_text": "抑制钒离子交叉 vs 保持质子传导：往往难以兼得",
       "evidence_ids": [
         "E-006"
       ],
-      "purpose": "点明选择性与导电性的权衡趋势，不写成绝对反比定律",
+      "purpose": "点明抑制钒离子交叉与保持质子传导之间的权衡趋势，不写成绝对反比定律",
       "factual": true,
-      "visual_intent": "膜两侧的“选择性”和“质子传导”两个指针相互拉扯；用“往往”与虚线箭头表现趋势，不画成严格反比例曲线",
+      "visual_intent": "膜两侧的“抑制钒离子交叉”和“保持质子传导”两个指针相互拉扯；用“往往”与虚线箭头表现趋势，不画成严格反比例曲线",
       "pronunciation_notes": [
-        "“往往”限定为综述所述普遍趋势，不是必然物理定律"
+        "“往往”限定为综述所述普遍趋势，不是必然物理定律",
+        "旁白用“抑制钒离子交叉”，与 L04 术语一致，不写成“完全挡住”"
       ],
-      "char_count": 27,
-      "est_seconds": 7.3,
+      "char_count": 24,
+      "est_seconds": 6.49,
       "status": "draft"
     },
     {
@@ -133,7 +134,7 @@
       "section_id": "solution",
       "order": 7,
       "display_text": "蛋形大孔 + 致密结构；WAXS 孔径约 3.6 Å（示意图，非严格比例）",
-      "tts_text": "大孔之间是致密结构，宽角 X 射线散射估算孔径约三点六埃。",
+      "tts_text": "大孔间是致密结构，宽角 X 射线散射估算孔径约三点六埃。",
       "subtitle_text": "蛋形大孔 + 致密结构；WAXS 孔径约 3.6 Å",
       "evidence_ids": [
         "E-008"
@@ -148,45 +149,47 @@
         "示意图，非严格比例",
         "不要画成 3.6 Å 孔直接穿过完整水合质子球"
       ],
-      "char_count": 24,
-      "est_seconds": 6.49,
+      "char_count": 23,
+      "est_seconds": 6.22,
       "status": "draft"
     },
     {
       "line_id": "L08",
       "section_id": "mechanism",
       "order": 8,
-      "display_text": "NPBI@HEP 致密孔 ≈3.6 Å；水合钒离子 >8.1 Å（转引）；水合质子 4.12 Å（转引）；膜厚 1.4 µm",
-      "tts_text": "三点六埃的孔，比水合钒离子小，也小于水合质子；而膜只有一点四微米厚。",
-      "subtitle_text": "3.6 Å 孔；膜厚 1.4 µm（水合离子尺寸为转引值）",
+      "display_text": "NPBI@HEP 致密孔 ≈3.6 Å（WAXS 推算）；水合钒离子 >8.1 Å（转引）；水合质子 4.12 Å（转引）；膜厚 1.4 µm",
+      "tts_text": "论文称，致密孔小于两种水合离子，尺寸为转引值；膜厚仅一点四微米。",
+      "subtitle_text": "3.6 Å 致密孔；膜厚 1.4 µm（水合离子尺寸为转引值）",
       "evidence_ids": [
         "E-008",
         "E-010"
       ],
-      "purpose": "解释孔尺寸同时小于水合钒离子和水合质子，并给出 1.4 µm 膜厚",
+      "purpose": "说明致密孔同时小于水合钒离子和水合质子（水合离子尺寸为论文转引值），并给出 1.4 µm 膜厚",
       "factual": true,
-      "visual_intent": "宏观膜截面与厚度标尺、3.6 Å 孔标注、水合钒离子和水合质子的尺寸标注分开显示；钒离子交叉受抑制用功能性箭头表示，质子传输用示意性流线表示；画面标注“示意图，非严格比例”",
+      "visual_intent": "宏观膜截面与厚度标尺、3.6 Å 致密孔标注、水合钒离子和水合质子的尺寸标注分开显示，水合离子尺寸标注“转引”；钒离子交叉受抑制用功能性箭头表示，质子传输用示意性流线表示；不画成 3.6 Å 孔只挡钒、放质子的简单筛分；画面标注“示意图，非严格比例”",
       "pronunciation_notes": [
-        "Å 读“埃”；µm 读“微米”；水合钒离子 >8.1 Å 与水合质子 4.12 Å 均为论文转引值"
+        "Å 读“埃”；µm 读“微米”；水合钒离子 >8.1 Å 与水合质子 4.12 Å 均为论文转引值，旁白明示“尺寸为转引值”"
       ],
       "visual_constraints": [
         "示意图，非严格比例",
         "所有结构示意图均非严格比例图",
         "不要把完整水合质子球体画成挤过 3.6 Å 孔",
         "孔尺寸、膜厚、传输结果分开标注",
+        "水合离子尺寸（>8.1 Å、4.12 Å）必须标注“转引”",
+        "不得画成 3.6 Å 孔只挡钒、放质子的简单筛分机制",
         "质子传输只用示意流线，不画成已证实的微观路径"
       ],
-      "char_count": 30,
-      "est_seconds": 8.11,
+      "char_count": 28,
+      "est_seconds": 7.57,
       "status": "draft"
     },
     {
       "line_id": "L09",
       "section_id": "mechanism",
       "order": 9,
-      "display_text": "作者解释：极薄膜厚 + 亲水性，有助于减轻小孔对质子传输的不利影响",
-      "tts_text": "作者认为，薄膜厚和亲水性，有助于减轻小孔对质子传输的不利影响。",
-      "subtitle_text": "作者解释：薄膜厚 + 亲水性，减轻小孔对质子传输的不利影响",
+      "display_text": "作者解释：超薄膜厚度 + 较高亲水性，有助于减轻小孔对质子传输的不利影响",
+      "tts_text": "作者认为，超薄膜厚度和较高亲水性，有助于减轻小孔对质子传输的不利影响。",
+      "subtitle_text": "作者解释：超薄膜厚度 + 较高亲水性，减轻小孔对质子传输的不利影响",
       "evidence_ids": [
         "E-010"
       ],
@@ -194,15 +197,16 @@
       "factual": true,
       "visual_intent": "膜厚标尺变薄、亲水表面示意、质子流线变顺；所有解释性画面标注“作者解释”，与实测数据用不同颜色/线型区分",
       "pronunciation_notes": [
-        "该句是作者解释，不是直接观测"
+        "该句是作者解释，不是直接观测",
+        "“超薄膜厚度”“较高亲水性”均为作者解释的表述，不得读成已测得的微观机制"
       ],
       "visual_constraints": [
         "示意图，非严格比例",
         "必须标注“作者解释”",
         "不得把缩短质子路径包装成直接观测到的微观路径"
       ],
-      "char_count": 28,
-      "est_seconds": 7.57,
+      "char_count": 32,
+      "est_seconds": 8.65,
       "status": "draft"
     },
     {
@@ -210,7 +214,7 @@
       "section_id": "result",
       "order": 10,
       "display_text": "VO²⁺ 渗透率（渗透池）：NPBI@HEP 2.28×10⁻⁷ cm²/h；Nafion 212 6.01×10⁻⁵ cm²/h；约 1/264（派生值）",
-      "tts_text": "四价钒酰离子的渗透率，约为纳菲昂二一二的二百六十四分之一。",
+      "tts_text": "四价钒酰离子渗透率，约为纳菲昂二一二的二百六十四分之一。",
       "subtitle_text": "VO²⁺ 渗透率：2.28×10⁻⁷ vs 6.01×10⁻⁵ cm²/h（约 1/264，派生值）",
       "evidence_ids": [
         "E-009"
@@ -240,8 +244,8 @@
         "必须保留“渗透池测试、VO²⁺、NPBI@HEP 1.4 µm”条件",
         "倍数标注为“派生值”"
       ],
-      "char_count": 27,
-      "est_seconds": 7.3,
+      "char_count": 26,
+      "est_seconds": 7.03,
       "status": "draft"
     },
     {
@@ -312,7 +316,7 @@
       "section_id": "boundary",
       "order": 13,
       "display_text": "单电池结果；机制解释、电堆和长期运行仍待验证",
-      "tts_text": "这只是单电池结果；作者解释还需验证，电堆和长期运行也待检验。",
+      "tts_text": "这只是单电池结果；作者解释待验证，电堆和长期运行待检验。",
       "subtitle_text": "单电池结果；机制解释、电堆和长期运行仍待验证",
       "evidence_ids": [
         "E-012",
@@ -327,8 +331,8 @@
         "不得把单电池结果扩展成商业化结论",
         "不得把作者解释画成已证实的微观过程"
       ],
-      "char_count": 27,
-      "est_seconds": 7.3,
+      "char_count": 25,
+      "est_seconds": 6.76,
       "status": "draft"
     }
   ]
