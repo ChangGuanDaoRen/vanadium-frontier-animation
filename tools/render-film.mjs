@@ -6,16 +6,20 @@
 //    FPS == 30, canvas is 1920x1080, zero page errors;
 //  - any pageerror (at load or during rendering) aborts with non-zero exit and leaves no final MP4;
 //  - PNG frames -> libx264 yuv420p (tv range, bt709) -> mux 48 kHz mono AAC -> +faststart;
-//  - post-encode ffprobe verification (codec, size, fps, pix_fmt, audio format, duration, faststart).
+//  - post-encode ffprobe verification BEFORE promotion (h264 1920x1080 30fps yuv420p,
+//    color_range=tv / color_space=bt709 / color_primaries=bt709 / color_transfer=bt709,
+//    frame count == timeline.total_frames, AAC 48 kHz mono, duration, faststart);
+//    any mismatch deletes the candidate and leaves the existing official MP4 untouched (tools/final_probe_check.mjs).
 //
 // Usage: node tools/render-film.mjs [--out dist/vanadium-frontier-animation.mp4]
 //                                   [--audio dist/audio/vanadium_voiceover_48k_mono.wav]
 //                                   [--frames N]   (debug: render only the first N frames, no audio, no final checks)
 import { chromium } from 'playwright-core';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, existsSync, renameSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROBE_FIELDS, promoteFinal, validateFinalProbe } from './final_probe_check.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
@@ -64,6 +68,8 @@ const ff = spawn('ffmpeg', [
   '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', 'png', '-i', '-',
   '-vf', 'format=yuv420p',
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+  // libx264 needs the VUI tags passed through -x264-params; ffmpeg colour options alone write only range/matrix
+  '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709',
   '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
   '-movflags', '+faststart', videoOnly,
 ], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -102,36 +108,16 @@ execFileSync('ffmpeg', [
   '-movflags', '+faststart', finalTmp,
 ], { stdio: ['ignore', 'inherit', 'inherit'] });
 
-// ---------- post-encode verification ----------
+// ---------- post-encode verification (tools/final_probe_check.mjs) ----------
 const probe = p => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries',
-  'format=duration,size', '-show_entries',
-  'stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels,nb_frames,duration',
+  'format=duration,size', '-show_entries', `stream=${PROBE_FIELDS}`,
   '-of', 'json', p], { encoding: 'utf8' }));
-const j = probe(finalTmp);
+const promoted = promoteFinal(finalTmp, outPath, probe, timeline);
+if (!promoted.ok) {
+  console.error('RENDER FAIL: post-encode checks: ' + promoted.problems.join('; '));
+  process.exit(1);
+}
+const j = promoted.probe;
 const v = j.streams.find(s => s.codec_type === 'video');
-const a = j.streams.find(s => s.codec_type === 'audio');
-const problems = [];
-if (!v) problems.push('no video stream');
-else {
-  if (v.codec_name !== 'h264') problems.push('video codec ' + v.codec_name);
-  if (v.width !== 1920 || v.height !== 1080) problems.push(`size ${v.width}x${v.height}`);
-  if (v.pix_fmt !== 'yuv420p') problems.push('pix_fmt ' + v.pix_fmt);
-  if (v.r_frame_rate !== '30/1') problems.push('fps ' + v.r_frame_rate);
-  if (Number(v.nb_frames) !== timeline.total_frames) problems.push(`frames ${v.nb_frames} != ${timeline.total_frames}`);
-}
-if (!a) problems.push('no audio stream');
-else {
-  if (a.codec_name !== 'aac') problems.push('audio codec ' + a.codec_name);
-  if (Number(a.sample_rate) !== 48000) problems.push('audio rate ' + a.sample_rate);
-  if (a.channels !== 1) problems.push('audio channels ' + a.channels);
-  if (Math.abs(Number(a.duration) - timeline.video_sec) > 0.05) problems.push(`audio duration ${a.duration} != ${timeline.video_sec}`);
-}
-if (Math.abs(Number(j.format.duration) - timeline.video_sec) > 0.05) problems.push(`mp4 duration ${j.format.duration} != ${timeline.video_sec}`);
-const head = readFileSync(finalTmp).subarray(0, 4_000_000);
-const mo = head.indexOf('moov'), md = head.indexOf('mdat');
-if (!(mo >= 0 && md > mo)) problems.push('faststart: moov not before mdat');
-if (problems.length) { try { rmSync(finalTmp, { force: true }); } catch {} fail('post-encode checks: ' + problems.join('; ')); }
-
-renameSync(finalTmp, outPath);
 if (!existsSync(outPath)) fail('final mp4 missing after rename');
-console.log(`RENDER OK: ${outPath} frames=${v.nb_frames} duration=${j.format.duration}s size=${(Number(j.format.size) / 1048576).toFixed(2)}MB`);
+console.log(`RENDER OK: ${outPath} frames=${v.nb_frames} color=${v.color_range}/${v.color_space}/${v.color_primaries}/${v.color_transfer} duration=${j.format.duration}s size=${(Number(j.format.size) / 1048576).toFixed(2)}MB`);
