@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""build_references.py — generate the reference & evidence sheet (M10.2).
+"""build_references.py (M11) — generate the reference & evidence sheet from data (no hardcoded citations).
 
-Outputs (deterministic, from data/sources.json + data/evidence.json + data/script.json):
-  - docs/14-reference-and-evidence-sheet.md   (repo document)
-  - tools/release_REFERENCES.txt              (plain-text version shipped in the release ZIP)
+Outputs:
+  - docs/14-reference-and-evidence-sheet.md   (repo document; may mention S-004 in a clearly-separated internal note)
+  - tools/release_REFERENCES.txt              (release package; S-004 is never mentioned)
 
-Only sources with full_text_verified=true that support the animation content are cited (S-001..S-003).
-S-004 (no full text) is never listed as a reference; its gap status is documented internally only.
+Citations (authors / title / journal / year / DOI) are built from data/sources.json; page/figure locations,
+evidence nature and components come from data/evidence.json; line usage comes from data/script.json.
+M11: L13's mixed nature is split explicitly (single-cell scope vs author interpretation vs boundary judgement).
 """
 from __future__ import annotations
 
@@ -20,12 +21,6 @@ SCRIPT = ROOT / "data" / "script.json"
 MD_OUT = ROOT / "docs" / "14-reference-and-evidence-sheet.md"
 TXT_OUT = ROOT / "tools" / "release_REFERENCES.txt"
 
-CITATION = {
-    "S-001": "Yan, Jingkun; Yuan, Xianzhi; Liang, Zhenxing; Lu, Wenjing; Li, Xianfeng. A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries. Transactions of Tianjin University, 2025, 31(3): 320–329. DOI: 10.1007/s12209-025-00435-3",
-    "S-002": "Ye, Jiaye; Xia, Lu; Li, Huiyun; De Arquer, F. Pelayo Garcia; Wang, Hongxia. The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries. Advanced Materials, 2024, 36(28): 2402090. DOI: 10.1002/adma.202402090",
-    "S-003": "Huynh, Tan Trung Kien; Yang, Tong; P S, Nayanthara; Yang, Yang; Ye, Jiaye; Wang, Hongxia. Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives. Nano-Micro Letters, 2025, 17: 260. DOI: 10.1007/s40820-025-01736-x",
-}
-
 BASIS_LABEL = {
     "direct_measurement": "一手实测（本文测量）",
     "paper_statement": "论文陈述（材料/定义）",
@@ -35,6 +30,14 @@ BASIS_LABEL = {
     "author_interpretation": "作者解释（非直接观测）",
     "review_statement": "综述陈述（已按证据规则处置）",
 }
+
+# L13 mixes three different natures; spell them out instead of a blanket label
+L13_NATURE = {
+    "E-012": "单电池实验范围（该句“这只是单电池结果”限定 E-012 的单电池条件，不是新的测量）",
+    "E-010": "作者解释部分（“作者解释待验证”指 E-010b/c 的作者解释，非直接观测）",
+}
+L13_BOUNDARY_NOTE = ("L13 的“电堆和长期运行也待检验”是基于论文实验范围（单电池、500 圈）作出的边界判断，"
+                     "既不是论文对电堆的实测，也不是论文对长期商业运行的验证结论。")
 
 BOUNDARIES = [
     "NPBI 全称是 rigid naphthalene-containing polybenzimidazole（刚性含萘聚苯并咪唑），不是泛指的普通 PBI。",
@@ -51,35 +54,67 @@ BOUNDARIES = [
 ]
 
 
-def citation_lines(src: dict) -> list[str]:
-    sid = src["source_id"]
-    return [
-        f"[{sid}] {CITATION[sid]}",
-    ]
+def _initials(full: str) -> str:
+    """'Yan, Jingkun' -> 'Yan, J.'; 'De Arquer, F. Pelayo Garcia' -> 'De Arquer, F. P. G.'"""
+    if "," not in full:
+        return full
+    last, rest = [p.strip() for p in full.split(",", 1)]
+    parts = [p for p in rest.replace("-", " ").split() if p]
+    ini = " ".join(p[0] + "." for p in parts)
+    return f"{last}, {ini}" if ini else last
+
+
+def cite(src: dict) -> str:
+    authors = "; ".join(_initials(a) for a in src.get("authors", []))
+    return f"{authors} {src['title']}. {src['journal']}, {src['publication_year']}. DOI: {src['doi']}"
+
+
+def validate_sources_for_references(sources: list[dict], evidence: list[dict], script: dict) -> list[str]:
+    """Structural checks used by tests: only verified, used sources are cited; DOIs come from data."""
+    errors: list[str] = []
+    by_id = {s["source_id"]: s for s in sources}
+    used = sorted({e["source_id"] for e in evidence
+                   if e.get("verification_status") == "verified" and e.get("source_id") in by_id})
+    cited = [sid for sid in used if by_id[sid].get("full_text_verified") is True]
+    if cited != ["S-001", "S-002", "S-003"]:
+        errors.append(f"unexpected cited sources: {cited}")
+    if by_id.get("S-004", {}).get("full_text_verified") is not False:
+        errors.append("S-004 must stay full_text_verified=false and never be cited")
+    if "S-004" in cited:
+        errors.append("S-004 must not be cited as a reference")
+    for sid in cited:
+        s = by_id[sid]
+        for field in ("title", "authors", "publication_year", "doi", "journal"):
+            if not s.get(field):
+                errors.append(f"{sid} missing {field} in sources.json")
+    return errors
 
 
 def main() -> int:
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
     evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
     script = json.loads(SCRIPT.read_text(encoding="utf-8"))
+    errs = validate_sources_for_references(sources, evidence, script)
+    if errs:
+        print("FAIL: references validation:")
+        for e in errs:
+            print("ERROR", e)
+        return 1
     src_by_id = {s["source_id"]: s for s in sources}
     ev_by_id = {e["evidence_id"]: e for e in evidence}
     ev_lines: dict[str, list[str]] = {}
     for line in script["lines"]:
         for eid in line.get("evidence_ids", []):
             ev_lines.setdefault(eid, []).append(line["line_id"])
-
-    cited_ids = [s["source_id"] for s in sources if s.get("full_text_verified") is True]
-    if cited_ids != ["S-001", "S-002", "S-003"]:
-        raise SystemExit(f"unexpected cited source set: {cited_ids}")
+    cited_ids = ["S-001", "S-002", "S-003"]
 
     md: list[str] = []
     A = md.append
-    A("# 科学引用与证据来源表（M10）")
+    A("# 科学引用与证据来源表（M11）")
     A("")
     A("- 日期：2026-12-24")
     A("- 适用：课堂动画《钒前沿动画 · 全钒液流电池的膜》（脚本 v004）与一页式讲义")
-    A("- 生成方式：`python tools/build_references.py`（读取 `data/sources.json`、`data/evidence.json`、`data/script.json`；页码/图表取自证据台账，不靠记忆补写）")
+    A("- 生成方式：`python tools/build_references.py`（文献信息由 `data/sources.json` 动态生成；页码/图表取自 `data/evidence.json`；句号映射取自 `data/script.json`）")
     A("- 本表只列已核验且用于本动画的来源（S-001、S-002、S-003）；未通过全文核验的文献不作为依据。")
     A("")
     A("## 1. 正式参考文献")
@@ -87,7 +122,7 @@ def main() -> int:
     for sid in cited_ids:
         s = src_by_id[sid]
         kind = "一手研究论文（本片核心锚点）" if sid == "S-001" else "综述"
-        A(f"**[{sid}]** {CITATION[sid]}")
+        A(f"**[{sid}]** {cite(s)}")
         A("")
         A(f"- 类型：{kind}；期刊信息：{s['journal']}；全文核验：{'是' if s['full_text_verified'] else '否'}")
         A("")
@@ -100,8 +135,13 @@ def main() -> int:
             e = ev_by_id[eid]
             sid = e["source_id"]
             loc = f"PDF p{e.get('pdf_page')} / 印刷 p{e.get('printed_page')} / {e.get('figure_or_table')}"
-            basis = BASIS_LABEL.get(e.get("evidence_basis"), e.get("evidence_basis"))
+            if line["line_id"] == "L13":
+                basis = L13_NATURE.get(eid, BASIS_LABEL.get(e.get("evidence_basis"), e.get("evidence_basis")))
+            else:
+                basis = BASIS_LABEL.get(e.get("evidence_basis"), e.get("evidence_basis"))
             A(f"| {line['line_id']} | {line['tts_text']} | {eid} | {sid} | {loc} | {basis} |")
+    A("")
+    A(f"> {L13_BOUNDARY_NOTE}")
     A("")
     A("## 3. 证据台账全表（可用条目）")
     A("")
@@ -125,10 +165,12 @@ def main() -> int:
     A("")
     A("### 3.1 派生值（由原文数值计算，不是论文直接给出的数字）")
     A("")
+    l10 = next(l for l in script["lines"] if l["line_id"] == "L10")["derived_values"][0]
+    l11 = next(l for l in script["lines"] if l["line_id"] == "L11")["derived_values"][0]
     A("| 派生量 | 公式 | 数值 | 来源 |")
     A("|---|---|---:|---|")
-    A("| Nafion 212 / NPBI@HEP 的 VO²⁺ 渗透率比 | 6.01×10⁻⁵ ÷ 2.28×10⁻⁷ | 263.6 ≈ 264（约 1/264） | 由 E-009 两个原文数值计算；论文未直接给出该倍数 |")
-    A("| Nafion 212 / NPBI@HEP 的面积电阻比 | 0.08 ÷ 0.015 | 5.33 ≈ 5（NPBI 约为对照 1/5） | 由 E-011 两个原文数值计算；论文表述 approximately five times lower |")
+    A(f"| Nafion 212 / NPBI@HEP 的 VO²⁺ 渗透率比 | {l10['formula']} | {l10['computed_value']:.1f} ≈ 264（约 1/264） | 由 E-009 两个原文数值计算；论文未直接给出该倍数 |")
+    A(f"| Nafion 212 / NPBI@HEP 的面积电阻比 | {l11['formula']} | {l11['computed_value']:.2f} ≈ 5（NPBI 约为对照 1/5） | 由 E-011 两个原文数值计算；论文表述 approximately five times lower |")
     A("")
     A("### 3.2 已否决/未使用的证据（不进入成片与讲义）")
     A("")
@@ -155,22 +197,22 @@ def main() -> int:
 
     MD_OUT.write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    # ---- plain text for the release package ----
+    # ---- plain text for the release package (never mentions S-004) ----
     t: list[str] = []
     T = t.append
     T("钒前沿动画 · 全钒液流电池的膜 —— 科学引用与证据来源")
     T("Vanadium Frontier Animation — References and Evidence Sources")
     T("=" * 72)
     T("")
-    T("本片与配套讲义的所有数字与结论均来自下列已核验文献（证据台账 data/evidence.json）。")
+    T("本片与配套讲义的数字与结论均来自下列已核验文献（证据台账 data/evidence.json）。")
     T("页码与图表来自论文 PDF 核对记录；PDF 不随包分发，请通过 DOI 获取原文。")
     T("")
     T("一、参考文献（References）")
     T("-" * 72)
     for sid in cited_ids:
         s = src_by_id[sid]
-        T(f"[{sid}] {CITATION[sid]}")
-        T(f"      类型：{'一手研究论文（本片核心锚点）' if sid == 'S-001' else '综述'}；期刊：{s['journal']}")
+        T(f"[{sid}] {cite(s)}")
+        T(f"      类型：{'一手研究论文（本片核心锚点）' if sid == 'S-001' else '综述'}；全文核验：是")
         T("")
     T("二、关键内容与出处（Key claims -> evidence -> page/figure）")
     T("-" * 72)
@@ -178,14 +220,21 @@ def main() -> int:
         for eid in line["evidence_ids"]:
             e = ev_by_id[eid]
             loc = f"PDF p{e.get('pdf_page')}, printed p{e.get('printed_page')}, {e.get('figure_or_table')}"
+            if line["line_id"] == "L13":
+                basis = L13_NATURE.get(eid, BASIS_LABEL.get(e.get("evidence_basis"), e.get("evidence_basis")))
+            else:
+                basis = BASIS_LABEL.get(e.get("evidence_basis"), e.get("evidence_basis"))
             T(f"{line['line_id']}  [{eid}]  {e['source_id']}  {loc}")
+            T(f"       性质：{basis}")
             T(f"       内容：{line['tts_text']}")
             T(f"       证据：{e.get('topic','')} — {str(e.get('claim',''))[:160]}")
             T("")
+    T("说明：" + L13_BOUNDARY_NOTE)
+    T("")
     T("三、派生值（Calculated, not directly reported）")
     T("-" * 72)
-    T("* 约 1/264 = 6.01e-5 / 2.28e-7 = 263.6  （由 S-001 的 E-009 两个数值计算）")
-    T("* 约 1/5   = 0.08 / 0.015 = 5.33        （由 S-001 的 E-011 两个数值计算；论文表述 approximately five times lower）")
+    T(f"* 约 1/264 = {l10['formula']} = {l10['computed_value']:.1f}  （由 S-001 的 E-009 两个数值计算）")
+    T(f"* 约 1/5   = {l11['formula']} = {l11['computed_value']:.2f}  （由 S-001 的 E-011 两个数值计算；论文表述 approximately five times lower）")
     T("")
     T("四、科学边界（Boundaries — must be stated when citing）")
     T("-" * 72)

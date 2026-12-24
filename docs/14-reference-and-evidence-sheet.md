@@ -1,21 +1,21 @@
-# 科学引用与证据来源表（M10）
+# 科学引用与证据来源表（M11）
 
 - 日期：2026-12-24
 - 适用：课堂动画《钒前沿动画 · 全钒液流电池的膜》（脚本 v004）与一页式讲义
-- 生成方式：`python tools/build_references.py`（读取 `data/sources.json`、`data/evidence.json`、`data/script.json`；页码/图表取自证据台账，不靠记忆补写）
+- 生成方式：`python tools/build_references.py`（文献信息由 `data/sources.json` 动态生成；页码/图表取自 `data/evidence.json`；句号映射取自 `data/script.json`）
 - 本表只列已核验且用于本动画的来源（S-001、S-002、S-003）；未通过全文核验的文献不作为依据。
 
 ## 1. 正式参考文献
 
-**[S-001]** Yan, Jingkun; Yuan, Xianzhi; Liang, Zhenxing; Lu, Wenjing; Li, Xianfeng. A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries. Transactions of Tianjin University, 2025, 31(3): 320–329. DOI: 10.1007/s12209-025-00435-3
+**[S-001]** Yan, J.; Yuan, X.; Liang, Z.; Lu, W.; Li, X. A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries. Transactions of Tianjin University, 31(3):320-329, 2025. DOI: 10.1007/s12209-025-00435-3
 
 - 类型：一手研究论文（本片核心锚点）；期刊信息：Transactions of Tianjin University, 31(3):320-329；全文核验：是
 
-**[S-002]** Ye, Jiaye; Xia, Lu; Li, Huiyun; De Arquer, F. Pelayo Garcia; Wang, Hongxia. The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries. Advanced Materials, 2024, 36(28): 2402090. DOI: 10.1002/adma.202402090
+**[S-002]** Ye, J.; Xia, L.; Li, H.; De Arquer, F. P. G.; Wang, H. The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries. Advanced Materials, 36(28):2402090, 2024. DOI: 10.1002/adma.202402090
 
 - 类型：综述；期刊信息：Advanced Materials, 36(28):2402090；全文核验：是
 
-**[S-003]** Huynh, Tan Trung Kien; Yang, Tong; P S, Nayanthara; Yang, Yang; Ye, Jiaye; Wang, Hongxia. Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives. Nano-Micro Letters, 2025, 17: 260. DOI: 10.1007/s40820-025-01736-x
+**[S-003]** Huynh, T. T. K.; Yang, T.; P S, N.; Yang, Y.; Ye, J.; Wang, H. Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives. Nano-Micro Letters, 17:260, 2025. DOI: 10.1007/s40820-025-01736-x
 
 - 类型：综述；期刊信息：Nano-Micro Letters, 17:260；全文核验：是
 
@@ -36,8 +36,10 @@
 | L10 | 四价钒酰离子渗透率，约为纳菲昂二一二的二百六十四分之一。 | E-009 | S-001 | PDF p5 / 印刷 p324 / Fig. 4a; text p.324 | 一手实测（本文测量） |
 | L11 | 面积电阻零点零一五欧姆平方厘米，约为纳菲昂二一二的五分之一。 | E-011 | S-001 | PDF p5 / 印刷 p324 (also p.325-326) / Fig. 5b–f; text p.324-326 | 一手实测（本文测量） |
 | L12 | 单电池在二百毫安每平方厘米下，能量效率百分之八十一点七二，稳定循环五百圈。 | E-012 | S-001 | PDF p1 / 印刷 p320 (also p.326) / Abstract; Fig. 7a,b (p.326) | 一手实测（本文测量） |
-| L13 | 这只是单电池结果；作者解释待验证，电堆和长期运行待检验。 | E-012 | S-001 | PDF p1 / 印刷 p320 (also p.326) / Abstract; Fig. 7a,b (p.326) | 一手实测（本文测量） |
-| L13 | 这只是单电池结果；作者解释待验证，电堆和长期运行待检验。 | E-010 | S-001 | PDF p5 / 印刷 p324 / text p.324 | 混合（见分量） |
+| L13 | 这只是单电池结果；作者解释待验证，电堆和长期运行待检验。 | E-012 | S-001 | PDF p1 / 印刷 p320 (also p.326) / Abstract; Fig. 7a,b (p.326) | 单电池实验范围（该句“这只是单电池结果”限定 E-012 的单电池条件，不是新的测量） |
+| L13 | 这只是单电池结果；作者解释待验证，电堆和长期运行待检验。 | E-010 | S-001 | PDF p5 / 印刷 p324 / text p.324 | 作者解释部分（“作者解释待验证”指 E-010b/c 的作者解释，非直接观测） |
+
+> L13 的“电堆和长期运行也待检验”是基于论文实验范围（单电池、500 圈）作出的边界判断，既不是论文对电堆的实测，也不是论文对长期商业运行的验证结论。
 
 ## 3. 证据台账全表（可用条目）
 
@@ -60,8 +62,8 @@
 
 | 派生量 | 公式 | 数值 | 来源 |
 |---|---|---:|---|
-| Nafion 212 / NPBI@HEP 的 VO²⁺ 渗透率比 | 6.01×10⁻⁵ ÷ 2.28×10⁻⁷ | 263.6 ≈ 264（约 1/264） | 由 E-009 两个原文数值计算；论文未直接给出该倍数 |
-| Nafion 212 / NPBI@HEP 的面积电阻比 | 0.08 ÷ 0.015 | 5.33 ≈ 5（NPBI 约为对照 1/5） | 由 E-011 两个原文数值计算；论文表述 approximately five times lower |
+| Nafion 212 / NPBI@HEP 的 VO²⁺ 渗透率比 | 6.01e-5 / 2.28e-7 | 263.6 ≈ 264（约 1/264） | 由 E-009 两个原文数值计算；论文未直接给出该倍数 |
+| Nafion 212 / NPBI@HEP 的面积电阻比 | 0.08 / 0.015 | 5.33 ≈ 5（NPBI 约为对照 1/5） | 由 E-011 两个原文数值计算；论文表述 approximately five times lower |
 
 ### 3.2 已否决/未使用的证据（不进入成片与讲义）
 

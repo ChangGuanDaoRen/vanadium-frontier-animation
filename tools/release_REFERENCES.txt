@@ -2,86 +2,103 @@
 Vanadium Frontier Animation — References and Evidence Sources
 ========================================================================
 
-本片与配套讲义的所有数字与结论均来自下列已核验文献（证据台账 data/evidence.json）。
+本片与配套讲义的数字与结论均来自下列已核验文献（证据台账 data/evidence.json）。
 页码与图表来自论文 PDF 核对记录；PDF 不随包分发，请通过 DOI 获取原文。
 
 一、参考文献（References）
 ------------------------------------------------------------------------
-[S-001] Yan, Jingkun; Yuan, Xianzhi; Liang, Zhenxing; Lu, Wenjing; Li, Xianfeng. A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries. Transactions of Tianjin University, 2025, 31(3): 320–329. DOI: 10.1007/s12209-025-00435-3
-      类型：一手研究论文（本片核心锚点）；期刊：Transactions of Tianjin University, 31(3):320-329
+[S-001] Yan, J.; Yuan, X.; Liang, Z.; Lu, W.; Li, X. A Stable Ultrathin Porous Membrane based on Rigid Polymer by Phase Separation for Flow Batteries. Transactions of Tianjin University, 31(3):320-329, 2025. DOI: 10.1007/s12209-025-00435-3
+      类型：一手研究论文（本片核心锚点）；全文核验：是
 
-[S-002] Ye, Jiaye; Xia, Lu; Li, Huiyun; De Arquer, F. Pelayo Garcia; Wang, Hongxia. The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries. Advanced Materials, 2024, 36(28): 2402090. DOI: 10.1002/adma.202402090
-      类型：综述；期刊：Advanced Materials, 36(28):2402090
+[S-002] Ye, J.; Xia, L.; Li, H.; De Arquer, F. P. G.; Wang, H. The Critical Analysis of Membranes toward Sustainable and Efficient Vanadium Redox Flow Batteries. Advanced Materials, 36(28):2402090, 2024. DOI: 10.1002/adma.202402090
+      类型：综述；全文核验：是
 
-[S-003] Huynh, Tan Trung Kien; Yang, Tong; P S, Nayanthara; Yang, Yang; Ye, Jiaye; Wang, Hongxia. Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives. Nano-Micro Letters, 2025, 17: 260. DOI: 10.1007/s40820-025-01736-x
-      类型：综述；期刊：Nano-Micro Letters, 17:260
+[S-003] Huynh, T. T. K.; Yang, T.; P S, N.; Yang, Y.; Ye, J.; Wang, H. Construction of High-Performance Membranes for Vanadium Redox Flow Batteries: Challenges, Development, and Perspectives. Nano-Micro Letters, 17:260, 2025. DOI: 10.1007/s40820-025-01736-x
+      类型：综述；全文核验：是
 
 二、关键内容与出处（Key claims -> evidence -> page/figure）
 ------------------------------------------------------------------------
 L01  [E-001]  S-002  PDF p1, printed p2402090 (1 of 24), Figure 1a; text p.1
+       性质：综述归纳
        内容：全钒液流电池，能量储存在钒电解液里。
        证据：VRFB 技术特性与寿命 — 全钒液流电池由两个电解液罐、两个电极、膜和泵组成（Fig. 1b），并具备长循环寿命（>10 000 次、10–20 年）、非易燃水系电解液和功率-容量解耦等技术特征。
 
 L02  [E-002]  S-002  PDF p2, printed p2402090 (2 of 24), text p.2; Figure 1c
+       性质：综述归纳
        内容：同一种钒，靠氧化态变化储存和释放电能。
        证据：钒氧化还原电对 — VRFB 正极使用 VO₂⁺/VO²⁺ 电对（V(V)/V(IV)），负极使用 V³⁺/V²⁺ 电对（V(III)/V(II)）；对应氧化态为 +5/+4 与 +3/+2。
 
 L03  [E-002]  S-002  PDF p2, printed p2402090 (2 of 24), text p.2; Figure 1c
+       性质：综述归纳
        内容：正极液是五价和四价钒，负极液是三价和二价钒。
        证据：钒氧化还原电对 — VRFB 正极使用 VO₂⁺/VO²⁺ 电对（V(V)/V(IV)），负极使用 V³⁺/V²⁺ 电对（V(III)/V(II)）；对应氧化态为 +5/+4 与 +3/+2。
 
 L04  [E-003]  S-003  PDF p1, printed pPage 1 of 37 (Nano-Micro Lett. 17:260), Abstract; text p.1
+       性质：综述归纳
        内容：正负极液隔着膜：既要抑制钒离子交叉，又要让质子通过，维持电荷平衡。
        证据：膜在 VRFB 中的作用 — VRFB 膜用于分隔正极液与负极液，阻止钒离子交叉混合，同时允许质子传导以在运行中维持电荷平衡。
 
 L05  [E-006]  S-003  PDF p7, printed pPage 7 of 37 (Nano-Micro Lett. 17:260), text p.7
+       性质：综述归纳
        内容：但膜要抑制钒离子交叉，又要保持质子传导，往往难以兼得。
        证据：膜的导电性—选择性权衡 — 膜的导电性与渗透性相互关联：提高离子电导的改性常伴随钒离子渗透增加，降低钒离子交叉往往又降低质子电导，因此难以同时优化。
 
 L06  [E-007]  S-001  PDF p1, printed p320, Abstract; text p.320
+       性质：论文陈述（材料/定义）
        内容：2025 年，研究者用刚性含萘聚苯并咪唑，做出超薄多孔膜。
        证据：NPBI 的定义与膜结构制备 — NPBI 是论文明确给出的 rigid naphthalene-containing polybenzimidazole 缩写；作者通过调节 NIPS 中的溶剂/非溶剂交换制备出具有蛋形孔和致密孔壁的多孔膜。
 
 L07  [E-008]  S-001  PDF p5, printed p324, Fig. 4b; text p.324
+       性质：混合（见分量）
        内容：大孔间是致密结构，宽角 X 射线散射估算孔径约三点六埃。
        证据：3.6 Å 致密孔与钒离子尺寸 — NPBI@HEP 的致密孔约 3.6 Å（WAXS 推算）；论文称其小于水合钒离子（>8.1 Å，转引文献值）。
 
 L08  [E-008]  S-001  PDF p5, printed p324, Fig. 4b; text p.324
+       性质：混合（见分量）
        内容：转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。
        证据：3.6 Å 致密孔与钒离子尺寸 — NPBI@HEP 的致密孔约 3.6 Å（WAXS 推算）；论文称其小于水合钒离子（>8.1 Å，转引文献值）。
 
 L08  [E-010]  S-001  PDF p5, printed p324, text p.324
+       性质：混合（见分量）
        内容：转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。
        证据：水合质子尺寸与作者对质子传导的解释（超薄厚度 + 亲水性） — 3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度与膜的亲水性有助于减轻小孔对质子传输的不利影响。
 
 L09  [E-010]  S-001  PDF p5, printed p324, text p.324
+       性质：混合（见分量）
        内容：作者认为，超薄膜厚度和较高亲水性，有助于减轻小孔对质子传输的不利影响。
        证据：水合质子尺寸与作者对质子传导的解释（超薄厚度 + 亲水性） — 3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度与膜的亲水性有助于减轻小孔对质子传输的不利影响。
 
 L10  [E-009]  S-001  PDF p5, printed p324, Fig. 4a; text p.324
+       性质：一手实测（本文测量）
        内容：四价钒酰离子渗透率，约为纳菲昂二一二的二百六十四分之一。
        证据：NPBI@HEP 的 VO²⁺ 渗透率 — 1.4 µm 厚的 NPBI@HEP 的 VO²⁺ 渗透率为 2.28×10⁻⁷ cm²/h，显著低于 Nafion 212 的 6.01×10⁻⁵ cm²/h，表明更高选择性。
 
 L11  [E-011]  S-001  PDF p5, printed p324 (also p.325-326), Fig. 5b–f; text p.324-326
+       性质：一手实测（本文测量）
        内容：面积电阻零点零一五欧姆平方厘米，约为纳菲昂二一二的五分之一。
        证据：NPBI@HEP 面积电阻与 Nafion 212 对比 — NPBI@HEP 的面积电阻（AR）为 0.015 Ω·cm²，低于 Nafion 212 的 0.08 Ω·cm²，约低 5 倍；论文称其为已报道 VFB 膜中最低 AR。
 
 L12  [E-012]  S-001  PDF p1, printed p320 (also p.326), Abstract; Fig. 7a,b (p.326)
+       性质：一手实测（本文测量）
        内容：单电池在二百毫安每平方厘米下，能量效率百分之八十一点七二，稳定循环五百圈。
        证据：NPBI@HEP 单电池性能 — 使用 NPBI@HEP 的钒液流单电池在 200 mA/cm² 下库仑效率 98.57%、能量效率 81.72%，并在 200 mA/cm² 下稳定循环 500 圈；在 80–200 mA/cm² 区间 CE、VE、EE 均高于 Nafion 212。
 
 L13  [E-012]  S-001  PDF p1, printed p320 (also p.326), Abstract; Fig. 7a,b (p.326)
+       性质：单电池实验范围（该句“这只是单电池结果”限定 E-012 的单电池条件，不是新的测量）
        内容：这只是单电池结果；作者解释待验证，电堆和长期运行待检验。
        证据：NPBI@HEP 单电池性能 — 使用 NPBI@HEP 的钒液流单电池在 200 mA/cm² 下库仑效率 98.57%、能量效率 81.72%，并在 200 mA/cm² 下稳定循环 500 圈；在 80–200 mA/cm² 区间 CE、VE、EE 均高于 Nafion 212。
 
 L13  [E-010]  S-001  PDF p5, printed p324, text p.324
+       性质：作者解释部分（“作者解释待验证”指 E-010b/c 的作者解释，非直接观测）
        内容：这只是单电池结果；作者解释待验证，电堆和长期运行待检验。
        证据：水合质子尺寸与作者对质子传导的解释（超薄厚度 + 亲水性） — 3.6 Å 的孔也小于水合质子（4.12 Å，转引文献值）；作者认为 1.4 µm 超薄厚度与膜的亲水性有助于减轻小孔对质子传输的不利影响。
+
+说明：L13 的“电堆和长期运行也待检验”是基于论文实验范围（单电池、500 圈）作出的边界判断，既不是论文对电堆的实测，也不是论文对长期商业运行的验证结论。
 
 三、派生值（Calculated, not directly reported）
 ------------------------------------------------------------------------
 * 约 1/264 = 6.01e-5 / 2.28e-7 = 263.6  （由 S-001 的 E-009 两个数值计算）
-* 约 1/5   = 0.08 / 0.015 = 5.33        （由 S-001 的 E-011 两个数值计算；论文表述 approximately five times lower）
+* 约 1/5   = 0.08 / 0.015 = 5.33  （由 S-001 的 E-011 两个数值计算；论文表述 approximately five times lower）
 
 四、科学边界（Boundaries — must be stated when citing）
 ------------------------------------------------------------------------
