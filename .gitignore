@@ -4,3 +4,4 @@ build/
 frames/
 *.mp4
 *.wav
+dist/

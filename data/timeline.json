@@ -1,0 +1,147 @@
+{
+  "script_version": "v004",
+  "fps": 30,
+  "sample_rate": 48000,
+  "channels": 1,
+  "head_sec": 0.8,
+  "gap_sec": 0.25,
+  "tail_sec": 0.8,
+  "speech_total_sec": 71.7324,
+  "total_sec": 76.3324,
+  "video_sec": 76.3333,
+  "total_frames": 2290,
+  "frame_rule": "frame = floor(sec * 30 + 0.5), computed from absolute seconds (no per-line accumulation)",
+  "audio_master": "dist/audio/vanadium_voiceover_48k_mono.wav",
+  "lines": [
+    {
+      "line_id": "L01",
+      "script_version": "v004",
+      "start_sec": 0.8,
+      "end_sec": 4.5094,
+      "duration_sec": 3.7094,
+      "start_frame": 24,
+      "end_frame": 135,
+      "audio_file": "L01_48k.wav"
+    },
+    {
+      "line_id": "L02",
+      "script_version": "v004",
+      "start_sec": 4.7594,
+      "end_sec": 8.7561,
+      "duration_sec": 3.9968,
+      "start_frame": 143,
+      "end_frame": 263,
+      "audio_file": "L02_48k.wav"
+    },
+    {
+      "line_id": "L03",
+      "script_version": "v004",
+      "start_sec": 9.0061,
+      "end_sec": 14.0217,
+      "duration_sec": 5.0155,
+      "start_frame": 270,
+      "end_frame": 421,
+      "audio_file": "L03_48k.wav"
+    },
+    {
+      "line_id": "L04",
+      "script_version": "v004",
+      "start_sec": 14.2717,
+      "end_sec": 20.7762,
+      "duration_sec": 6.5045,
+      "start_frame": 428,
+      "end_frame": 623,
+      "audio_file": "L04_48k.wav"
+    },
+    {
+      "line_id": "L05",
+      "script_version": "v004",
+      "start_sec": 21.0262,
+      "end_sec": 26.3552,
+      "duration_sec": 5.329,
+      "start_frame": 631,
+      "end_frame": 791,
+      "audio_file": "L05_48k.wav"
+    },
+    {
+      "line_id": "L06",
+      "script_version": "v004",
+      "start_sec": 26.6052,
+      "end_sec": 32.4044,
+      "duration_sec": 5.7992,
+      "start_frame": 798,
+      "end_frame": 972,
+      "audio_file": "L06_48k.wav"
+    },
+    {
+      "line_id": "L07",
+      "script_version": "v004",
+      "start_sec": 32.6544,
+      "end_sec": 38.2707,
+      "duration_sec": 5.6163,
+      "start_frame": 980,
+      "end_frame": 1148,
+      "audio_file": "L07_48k.wav"
+    },
+    {
+      "line_id": "L08",
+      "script_version": "v004",
+      "start_sec": 38.5207,
+      "end_sec": 44.4505,
+      "duration_sec": 5.9298,
+      "start_frame": 1156,
+      "end_frame": 1334,
+      "audio_file": "L08_48k.wav"
+    },
+    {
+      "line_id": "L09",
+      "script_version": "v004",
+      "start_sec": 44.7005,
+      "end_sec": 51.414,
+      "duration_sec": 6.7135,
+      "start_frame": 1341,
+      "end_frame": 1542,
+      "audio_file": "L09_48k.wav"
+    },
+    {
+      "line_id": "L10",
+      "script_version": "v004",
+      "start_sec": 51.664,
+      "end_sec": 56.8101,
+      "duration_sec": 5.1461,
+      "start_frame": 1550,
+      "end_frame": 1704,
+      "audio_file": "L10_48k.wav"
+    },
+    {
+      "line_id": "L11",
+      "script_version": "v004",
+      "start_sec": 57.0601,
+      "end_sec": 62.8071,
+      "duration_sec": 5.747,
+      "start_frame": 1712,
+      "end_frame": 1884,
+      "audio_file": "L11_48k.wav"
+    },
+    {
+      "line_id": "L12",
+      "script_version": "v004",
+      "start_sec": 63.0571,
+      "end_sec": 70.0056,
+      "duration_sec": 6.9486,
+      "start_frame": 1892,
+      "end_frame": 2100,
+      "audio_file": "L12_48k.wav"
+    },
+    {
+      "line_id": "L13",
+      "script_version": "v004",
+      "start_sec": 70.2556,
+      "end_sec": 75.5324,
+      "duration_sec": 5.2767,
+      "start_frame": 2108,
+      "end_frame": 2266,
+      "audio_file": "L13_48k.wav"
+    }
+  ]
+}
