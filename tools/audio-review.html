@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旁白人工听检工作台 · 本地 QA（M10）</title>
+<style>
+  :root { --paper:#F3EFE4; --ink:#1E1C18; --soft:#4A463C; --rule:#CFC6B4; --card:#FBF8EF; --accent:#1A6B7A; --warn:#B23A2E; --ok:#2E7D5B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Microsoft YaHei","SimHei",sans-serif; line-height:1.55; }
+  header { position:sticky; top:0; z-index:5; background:rgba(243,239,228,.96); border-bottom:2px solid var(--ink); padding:12px 24px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0 12px 0 0; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; border:1px solid var(--ink); font-size:13px; }
+  .pill.ok { background:#E3F0E7; border-color:var(--ok); }
+  .pill.warn { background:#F7E6E1; border-color:var(--warn); }
+  .pill.dim { color:var(--soft); border-color:var(--rule); }
+  main { max-width:1280px; margin:0 auto; padding:18px 24px 80px; }
+  h2 { font-size:18px; margin:26px 0 10px; border-left:6px solid var(--ink); padding-left:10px; }
+  .note { font-size:13px; color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; margin:12px 0; }
+  .line-head { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .lid { font-weight:700; font-size:18px; }
+  .tts { font-size:17px; }
+  .meta { font-size:12px; color:var(--soft); word-break:break-all; }
+  .row { display:flex; gap:10px 18px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  audio { height:34px; }
+  button { font:inherit; padding:6px 14px; border-radius:8px; border:1px solid var(--ink); background:#fff; cursor:pointer; }
+  button:hover { background:#EFE8D8; }
+  button.primary { background:var(--ink); color:var(--paper); }
+  button.small { padding:3px 10px; font-size:13px; }
+  textarea { width:100%; min-height:44px; font:inherit; padding:6px 8px; border:1px solid var(--rule); border-radius:6px; background:#fff; }
+  input[type=text] { font:inherit; padding:6px 8px; border:1px solid var(--rule); border-radius:6px; }
+  .verdicts label { margin-right:12px; white-space:nowrap; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { border-bottom:1px solid var(--rule); padding:8px 6px; vertical-align:top; text-align:left; }
+  th { background:#EFE8D8; }
+  .ends { font-size:12px; }
+  .terms-inline { font-size:13px; color:var(--soft); margin-top:6px; }
+  .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #saveMsg { font-size:14px; }
+  #saveMsg.err { color:var(--warn); }
+  #saveMsg.ok { color:var(--ok); }
+  code { background:#EFE8D8; padding:0 4px; border-radius:4px; }
+  .banner { background:#FFF6D9; border:1px solid #C9A227; padding:10px 14px; border-radius:8px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>旁白人工听检工作台</h1>
+  <span class="pill" id="verPill">script v—</span>
+  <span class="pill dim" id="progPill">已确认 0/13 句</span>
+  <span class="pill warn" id="audioHint">请用耳机/音箱实际听一遍，再标记</span>
+  <span style="flex:1"></span>
+  <span class="note" id="shaState"></span>
+</header>
+<main>
+  <div class="banner">
+    本页面是<b>本地 QA 工具</b>（只在 127.0.0.1 运行），<b>不是</b>正式交付动画的一部分。它不会自动替你判定发音：
+    只有你实际听完并在每句勾选“我已实际听过本句”、给出判定，点击“保存听检结果”后才会写入
+    <code>reports/audio-review-results.json</code>。之后运行 <code>python tools/apply_audio_review.py --apply</code> 才会更新 <code>data/pronunciation.json</code>。
+    没有真实听检时，所有口播术语必须保持 pending。
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label>听检人（可选，不填也可以）：<input type="text" id="reviewer" size="18" placeholder="（不填不会自动编造姓名）"></label>
+      <label><input type="checkbox" id="confirmed"> <b>我确认：以下判定来自我本人实际听辨这 13 句音频（不是自动检查）</b></label>
+    </div>
+    <div class="row">
+      <button class="primary" id="saveBtn">保存听检结果</button>
+      <button id="resetBtn">清空本地草稿</button>
+      <span id="saveMsg"></span>
+    </div>
+    <div class="note" id="resultsInfo"></div>
+  </div>
+
+  <h2>一、逐句听检（13 句）</h2>
+  <div class="note">播放速度固定 1×（与原旁白一致，不可在界面调速）。点“播放”后听完到结束会记 <code>played_to_end</code>。</div>
+  <div id="lines"></div>
+
+  <h2>二、口播术语检查表（14 个口播术语，17 个实际发音位置）</h2>
+  <div class="note">同一术语在多句出现（如 Nafion 212 在 L10 与 L11、Å 在 L07 与 L08），必须每个位置单独判定；全部位置 pass 才算该术语通过。</div>
+  <div id="terms"></div>
+
+  <h2>三、仅屏幕展示术语（3 个，不口播，不参与音频听检）</h2>
+  <div id="displayTerms"></div>
+</main>
+<script>
+'use strict';
+const state = {
+  manifest: null, currentHashes: {}, results: null, savedAt: null,
+  reviewer: '', confirmed: false,
+  lines: {}, // lid -> {verdict, notes, human_confirmed, played_to_end, checked_at, term_checks:{tid:{verdict,notes,checked_at}}}
+};
+const VERDICTS = [['pending','未检'],['pass','通过'],['issue','有问题'],['uncertain','不确定']];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DRAFT_KEY = 'audio-review-draft-v1';
+
+function initLineState(man) {
+  for (const l of man.lines) {
+    const tc = {};
+    for (const t of l.term_occurrences) tc[t.term_id] = { verdict:'pending', notes:'', checked_at:null };
+    state.lines[l.line_id] = { verdict:'pending', notes:'', human_confirmed:false, played_to_end:false, checked_at:null, term_checks:tc };
+  }
+}
+function applyResults(res) {
+  if (!res) return;
+  state.reviewer = res.reviewer || '';
+  state.confirmed = res.confirmed_human_listened === true;
+  for (const l of (res.lines || [])) {
+    const cur = state.lines[l.line_id];
+    if (!cur) continue;
+    cur.verdict = l.verdict || 'pending';
+    cur.notes = l.notes || '';
+    cur.human_confirmed = l.human_confirmed === true;
+    cur.played_to_end = l.played_to_end === true;
+    cur.checked_at = l.checked_at || null;
+    for (const tc of (l.term_checks || [])) {
+      if (cur.term_checks[tc.term_id]) cur.term_checks[tc.term_id] = { verdict: tc.verdict || 'pending', notes: tc.notes || '', checked_at: tc.checked_at || null };
+    }
+  }
+  state.savedAt = res.reviewed_at || null;
+}
+function loadDraft() {
+  try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); return d && d.script_version === state.manifest.script_version ? d : null; } catch { return null; }
+}
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      script_version: state.manifest.script_version, reviewer: state.reviewer, confirmed: state.confirmed,
+      lines: Object.fromEntries(Object.entries(state.lines).map(([k,v]) => [k, {verdict:v.verdict, notes:v.notes, human_confirmed:v.human_confirmed, played_to_end:v.played_to_end, checked_at:v.checked_at, term_checks:v.term_checks}]))
+    }));
+  } catch {}
+}
+function nowIso() { return new Date().toISOString(); }
+
+function audioSrc(line) { return line.audio_url; }
+
+function render() {
+  const man = state.manifest;
+  $('verPill').textContent = 'script ' + man.script_version;
+  const confirmedCount = man.lines.filter(l => state.lines[l.line_id].human_confirmed).length;
+  $('progPill').textContent = '已确认 ' + confirmedCount + '/13 句';
+  $('progPill').className = 'pill ' + (confirmedCount === 13 ? 'ok' : 'dim');
+  $('reviewer').value = state.reviewer;
+  $('confirmed').checked = state.confirmed;
+  const stale = man.lines.filter(l => state.currentHashes[l.line_id] !== l.sha256);
+  $('shaState').textContent = stale.length ? ('⚠ 有 ' + stale.length + ' 条音频哈希与清单不一致') : '音频哈希与清单一致（13/13）';
+  $('shaState').style.color = stale.length ? 'var(--warn)' : 'var(--soft)';
+  $('resultsInfo').textContent = state.savedAt ? ('上次保存：' + state.savedAt + (state.results && state.results.saved_to ? '' : '')) : '尚未保存任何听检结果。';
+
+  // ---- lines ----
+  const linesEl = $('lines'); linesEl.innerHTML = '';
+  for (const l of man.lines) {
+    const st = state.lines[l.line_id];
+    const card = document.createElement('div'); card.className = 'card'; card.dataset.line = l.line_id;
+    const termsHtml = l.term_occurrences.length
+      ? '<div class="terms-inline">本句涉及口播术语：' + l.term_occurrences.map(t => `<b>${esc(t.display_form)}</b>（${esc(t.tts_form)}，检查：“${esc(t.phrase)}”）`).join('；') + '</div>' : '';
+    card.innerHTML = `
+      <div class="line-head">
+        <span class="lid">${l.line_id}</span>
+        <span class="tts">${esc(l.tts_text)}</span>
+        <span class="note">时长 ${l.duration_sec.toFixed(3)} s · ${l.start_sec.toFixed(2)}–${l.end_sec.toFixed(2)} s · 停顿 ${l.gap_after_sec.toFixed(1)} s</span>
+      </div>
+      <div class="meta">音频：${esc(l.audio_file)} · sha256 ${l.sha256.slice(0,16)}…</div>
+      <div class="row">
+        <audio controls preload="metadata" src="${audioSrc(l)}" data-line="${l.line_id}"></audio>
+        <button class="small" data-act="replay" data-line="${l.line_id}">重播</button>
+        <span class="ends" data-ends="${l.line_id}">${st.played_to_end ? '已播放到结束' : '尚未播放到结束'}</span>
+      </div>
+      <div class="row note">重点检查：${l.focus.map(f => esc(f)).join('；')}</div>
+      ${termsHtml}
+      <div class="row verdicts" data-verdicts="${l.line_id}">本句判定：${VERDICTS.map(([v,label]) => `<label><input type="radio" name="verdict-${l.line_id}" value="${v}" ${st.verdict===v?'checked':''}> ${label}</label>`).join('')}</div>
+      <div class="row"><label><input type="checkbox" data-confirm="${l.line_id}" ${st.human_confirmed?'checked':''}> 我已实际听过本句（人工确认）</label>
+        <span class="note" data-checkedat="${l.line_id}">${st.checked_at ? ('判定时间 ' + st.checked_at) : ''}</span></div>
+      <textarea placeholder="本句备注（可选）：听到的问题、异读、截断等" data-notes="${l.line_id}">${esc(st.notes)}</textarea>
+    `;
+    linesEl.appendChild(card);
+    const audio = card.querySelector('audio');
+    audio.playbackRate = 1;
+    audio.addEventListener('ratechange', () => { if (audio.playbackRate !== 1) audio.playbackRate = 1; });
+    audio.addEventListener('ended', () => {
+      const st2 = state.lines[l.line_id];
+      st2.played_to_end = true;
+      card.querySelector(`[data-ends="${l.line_id}"]`).textContent = '已播放到结束';
+      saveDraft();
+    });
+  }
+
+  // ---- spoken terms ----
+  const termsEl = $('terms'); termsEl.innerHTML = '';
+  for (const t of man.terms) {
+    const rows = t.occurrences.map(o => {
+      const st = state.lines[o.line_id].term_checks[t.term_id];
+      return `<tr data-occ="${t.term_id}|${o.line_id}">
+        <td><b>${o.line_id}</b></td>
+        <td>“${esc(o.phrase)}”</td>
+        <td class="note">${esc(o.expected)}</td>
+        <td>${VERDICTS.map(([v,label]) => `<label style="margin-right:8px;white-space:nowrap"><input type="radio" name="tv-${t.term_id}-${o.line_id}" value="${v}" ${st.verdict===v?'checked':''}> ${label}</label>`).join('')}</td>
+        <td style="width:220px"><input type="text" data-tnote="${t.term_id}|${o.line_id}" value="${esc(st.notes)}" placeholder="该位置备注（可选）" style="width:100%"></td>
+      </tr>`;
+    }).join('');
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<div class="line-head"><span class="lid">${t.term_id}</span><span class="tts">${esc(t.display_form)} → ${esc(t.tts_form)}</span>
+      <span class="note">读音提示：${esc(t.pronunciation)}</span></div>
+      <div class="meta">${esc(t.spoken_rendering)} · 说明：${esc(t.notes)}</div>
+      <table><thead><tr><th>句</th><th>实际口播词</th><th>重点</th><th>人工判定</th><th>备注</th></tr></thead><tbody>${rows}</tbody></table>`;
+    termsEl.appendChild(card);
+  }
+
+  // ---- display-only terms ----
+  const dt = $('displayTerms');
+  dt.innerHTML = `<table><thead><tr><th>术语 ID</th><th>显示形式</th><th>说明</th><th>状态（只读）</th></tr></thead><tbody>` +
+    man.display_only_terms.map(t => `<tr><td>${esc(t.term_id)}</td><td>${esc(t.display_form)}</td><td class="note">${esc(t.notes)}</td><td><code>${esc(t.state)}</code></td></tr>`).join('') + `</tbody></table>`;
+}
+
+function wireEvents() {
+  const man = state.manifest;
+  $('reviewer').addEventListener('input', e => { state.reviewer = e.target.value; saveDraft(); });
+  $('confirmed').addEventListener('change', e => { state.confirmed = e.target.checked; saveDraft(); });
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.name && t.name.startsWith('verdict-')) {
+      const lid = t.name.slice(8); const st = state.lines[lid];
+      st.verdict = t.value;
+      if (t.value !== 'pending' && !st.checked_at) st.checked_at = nowIso();
+      if (t.value !== 'pending') { /* require explicit confirmation checkbox, do not auto-set */ }
+      const el = document.querySelector(`[data-checkedat="${lid}"]`); if (el) el.textContent = '判定时间 ' + st.checked_at;
+      saveDraft(); updateProgress();
+    } else if (t.name && t.name.startsWith('tv-')) {
+      const rest = t.name.slice(3); const idx = rest.lastIndexOf('-'); const tid = rest.slice(0, idx), lid = rest.slice(idx + 1);
+      const tc = state.lines[lid].term_checks[tid]; if (!tc) return;
+      tc.verdict = t.value; if (t.value !== 'pending' && !tc.checked_at) tc.checked_at = nowIso();
+      saveDraft();
+    } else if (t.dataset && t.dataset.confirm) {
+      state.lines[t.dataset.confirm].human_confirmed = t.checked; saveDraft(); updateProgress();
+    }
+  });
+  document.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.dataset && t.dataset.notes) { state.lines[t.dataset.notes].notes = t.value; saveDraft(); }
+    else if (t.dataset && t.dataset.tnote) {
+      const [tid, lid] = t.dataset.tnote.split('|'); if (state.lines[lid] && state.lines[lid].term_checks[tid]) { state.lines[lid].term_checks[tid].notes = t.value; saveDraft(); }
+    }
+  });
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-act="replay"]');
+    if (b) { const a = document.querySelector(`audio[data-line="${b.dataset.line}"]`); if (a) { a.currentTime = 0; a.playbackRate = 1; a.play(); } }
+  });
+  $('resetBtn').addEventListener('click', () => { if (confirm('清空本地草稿（不会删除已保存的 reports/audio-review-results.json）？')) { localStorage.removeItem(DRAFT_KEY); location.reload(); } });
+  $('saveBtn').addEventListener('click', save);
+}
+function updateProgress() {
+  const man = state.manifest;
+  const n = man.lines.filter(l => state.lines[l.line_id].human_confirmed).length;
+  $('progPill').textContent = '已确认 ' + n + '/13 句';
+  $('progPill').className = 'pill ' + (n === 13 ? 'ok' : 'dim');
+}
+function buildPayload() {
+  const man = state.manifest;
+  const now = nowIso();
+  const lines = man.lines.map(l => {
+    const st = state.lines[l.line_id];
+    return {
+      line_id: l.line_id, audio_file: l.audio_file, sha256: l.sha256,
+      played_to_end: !!st.played_to_end, human_confirmed: !!st.human_confirmed,
+      verdict: st.verdict, notes: st.notes || '',
+      checked_at: st.verdict !== 'pending' ? (st.checked_at || now) : null,
+      term_checks: l.term_occurrences.map(o => {
+        const tc = st.term_checks[o.term_id] || { verdict:'pending', notes:'', checked_at:null };
+        return { term_id: o.term_id, verdict: tc.verdict, notes: tc.notes || '', checked_at: tc.verdict !== 'pending' ? (tc.checked_at || now) : null };
+      }),
+    };
+  });
+  const terms = man.terms.map(t => ({
+    term_id: t.term_id,
+    occurrences: t.occurrences.map(o => {
+      const st = state.lines[o.line_id]; const tc = st.term_checks[t.term_id] || { verdict:'pending', notes:'', checked_at:null };
+      return { line_id: o.line_id, phrase: o.phrase, sha256: man.lines.find(x => x.line_id === o.line_id).sha256, verdict: tc.verdict, notes: tc.notes || '', checked_at: tc.verdict !== 'pending' ? (tc.checked_at || now) : null };
+    }),
+  }));
+  return {
+    schema_version: '1.0', script_version: man.script_version,
+    reviewed_at: now, reviewer: state.reviewer || '', confirmed_human_listened: !!state.confirmed,
+    lines, terms,
+  };
+}
+async function save() {
+  const msg = $('saveMsg'); msg.className = ''; msg.textContent = '保存中…';
+  const payload = buildPayload();
+  try {
+    const r = await fetch('/api/results', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) {
+      msg.className = 'err';
+      msg.textContent = '保存被拒绝：' + ((j.errors || [j.error || 'unknown']).slice(0,4).join('；'));
+      return;
+    }
+    msg.className = 'ok';
+    const s = j.summary || {};
+    msg.textContent = '已保存到 ' + j.saved_to + '（行判定：' + JSON.stringify(s.lines || {}) + '；发音位置：' + JSON.stringify(s.occurrences || {}) + '）';
+    state.savedAt = payload.reviewed_at; state.results = payload;
+    saveDraft();
+  } catch (e) {
+    msg.className = 'err'; msg.textContent = '保存失败：' + e.message;
+  }
+}
+
+(async function main() {
+  try {
+    const r = await fetch('/api/state'); const st = await r.json();
+    state.manifest = st.manifest; state.currentHashes = st.current_hashes || {};
+    initLineState(state.manifest);
+    if (st.results) applyResults(st.results);
+    else { const d = loadDraft(); if (d) { state.reviewer = d.reviewer || ''; state.confirmed = !!d.confirmed;
+      for (const [k,v] of Object.entries(d.lines || {})) if (state.lines[k]) state.lines[k] = { ...state.lines[k], ...v }; } }
+    render(); wireEvents();
+  } catch (e) {
+    document.body.innerHTML = '<pre style="padding:24px;color:#B23A2E">无法连接本地听检服务（请先运行 python tools/audio_review_server.py 并打开 http://127.0.0.1:8765/）。\n' + esc(e.message) + '</pre>';
+  }
+})();
+</script>
+</body>
+</html>

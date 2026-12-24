@@ -5,3 +5,6 @@ frames/
 *.mp4
 *.wav
 dist/
+
+__pycache__/
+*.pyc

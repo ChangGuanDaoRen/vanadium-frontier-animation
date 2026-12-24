@@ -1,0 +1,632 @@
+{
+  "schema_version": "1.0",
+  "script_version": "v004",
+  "pacing_version": "p1",
+  "generated_by": "tools/build_review_manifest.py",
+  "audio_dir": "dist/audio/lines",
+  "verdict_values": [
+    "pass",
+    "issue",
+    "uncertain",
+    "pending"
+  ],
+  "line_count": 13,
+  "spoken_term_count": 14,
+  "display_only_term_count": 3,
+  "lines": [
+    {
+      "line_id": "L01",
+      "tts_text": "全钒液流电池，能量储存在钒电解液里。",
+      "subtitle_text": "全钒液流电池：能量储存在钒电解液",
+      "audio_file": "dist/audio/lines/L01_48k.wav",
+      "audio_url": "/audio/L01_48k.wav",
+      "sha256": "92963053b92e26363b5795accb43dd336d09c5818e00405beb8b463ea5b90a4d",
+      "duration_sec": 3.7094,
+      "start_sec": 0.8,
+      "end_sec": 4.5094,
+      "gap_after_sec": 0.8,
+      "focus": [
+        "全钒液流电池",
+        "电解液"
+      ],
+      "term_occurrences": []
+    },
+    {
+      "line_id": "L02",
+      "tts_text": "同一种钒，靠氧化态变化储存和释放电能。",
+      "subtitle_text": "同一种钒：氧化态变化 ↔ 充放电",
+      "audio_file": "dist/audio/lines/L02_48k.wav",
+      "audio_url": "/audio/L02_48k.wav",
+      "sha256": "8eaa3b54e952b5c206d7736d3dc7c4346510a2dbc46116faf99326f10042261c",
+      "duration_sec": 3.9968,
+      "start_sec": 5.3094,
+      "end_sec": 9.3061,
+      "gap_after_sec": 0.9,
+      "focus": [
+        "氧化态变化",
+        "储存和释放电能"
+      ],
+      "term_occurrences": []
+    },
+    {
+      "line_id": "L03",
+      "tts_text": "正极液是五价和四价钒，负极液是三价和二价钒。",
+      "subtitle_text": "正极液 V(V)/V(IV)；负极液 V(III)/V(II)",
+      "audio_file": "dist/audio/lines/L03_48k.wav",
+      "audio_url": "/audio/L03_48k.wav",
+      "sha256": "497620fb0071ff3590a2c75e23726882747ffa168fee582c3b9b0a78cf654bb5",
+      "duration_sec": 5.0155,
+      "start_sec": 10.2061,
+      "end_sec": 15.2217,
+      "gap_after_sec": 1.2,
+      "focus": [
+        "五价",
+        "四价",
+        "三价",
+        "二价（价序是否清楚、不跳字）"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-001",
+          "display_form": "VO₂⁺",
+          "tts_form": "五价钒离子",
+          "phrase": "五价",
+          "expected": "“五价和四价钒”中的“五价”（VO₂⁺ 公式本身不朗读）"
+        },
+        {
+          "term_id": "T-002",
+          "display_form": "VO²⁺",
+          "tts_form": "四价钒酰离子",
+          "phrase": "四价",
+          "expected": "“五价和四价钒”中的“四价”"
+        },
+        {
+          "term_id": "T-003",
+          "display_form": "V³⁺",
+          "tts_form": "三价钒离子",
+          "phrase": "三价",
+          "expected": "“负极液是三价和二价钒”中的“三价”"
+        },
+        {
+          "term_id": "T-004",
+          "display_form": "V²⁺",
+          "tts_form": "二价钒离子",
+          "phrase": "二价",
+          "expected": "“三价和二价钒”中的“二价”"
+        }
+      ]
+    },
+    {
+      "line_id": "L04",
+      "tts_text": "正负极液隔着膜：既要抑制钒离子交叉，又要让质子通过，维持电荷平衡。",
+      "subtitle_text": "膜：抑制钒离子交叉，允许质子传导",
+      "audio_file": "dist/audio/lines/L04_48k.wav",
+      "audio_url": "/audio/L04_48k.wav",
+      "sha256": "f328c5fb95cdf7abe626a98e52e02783fa2072e3a5d27399f6016f991a14b5f3",
+      "duration_sec": 6.5045,
+      "start_sec": 16.4217,
+      "end_sec": 22.9262,
+      "gap_after_sec": 1.1,
+      "focus": [
+        "抑制钒离子交叉",
+        "质子通过",
+        "维持电荷平衡"
+      ],
+      "term_occurrences": []
+    },
+    {
+      "line_id": "L05",
+      "tts_text": "但膜要抑制钒离子交叉，又要保持质子传导，往往难以兼得。",
+      "subtitle_text": "抑制钒离子交叉 vs 保持质子传导：往往难以兼得",
+      "audio_file": "dist/audio/lines/L05_48k.wav",
+      "audio_url": "/audio/L05_48k.wav",
+      "sha256": "bac8553afde5983e6dc936e0903ea4b560db2e6466b1b42dca1ef8382759d99d",
+      "duration_sec": 5.329,
+      "start_sec": 24.0262,
+      "end_sec": 29.3552,
+      "gap_after_sec": 1.1,
+      "focus": [
+        "抑制钒离子交叉",
+        "保持质子传导",
+        "往往难以兼得"
+      ],
+      "term_occurrences": []
+    },
+    {
+      "line_id": "L06",
+      "tts_text": "2025 年，研究者用刚性含萘聚苯并咪唑，做出超薄多孔膜。",
+      "subtitle_text": "2025：NPBI 超薄多孔膜",
+      "audio_file": "dist/audio/lines/L06_48k.wav",
+      "audio_url": "/audio/L06_48k.wav",
+      "sha256": "08a932f5e23b815d50ca5a949549c770cf174037b2071c7bab0733301387b829",
+      "duration_sec": 5.7992,
+      "start_sec": 30.4552,
+      "end_sec": 36.2544,
+      "gap_after_sec": 0.9,
+      "focus": [
+        "2025 年（读“二零二五年”）",
+        "刚性含萘聚苯并咪唑（全称逐字）",
+        "超薄多孔膜"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-005",
+          "display_form": "NPBI",
+          "tts_form": "刚性含萘聚苯并咪唑",
+          "phrase": "刚性含萘聚苯并咪唑",
+          "expected": "全称逐字（刚性-含萘-聚苯并咪唑），不简读为 PBI"
+        }
+      ]
+    },
+    {
+      "line_id": "L07",
+      "tts_text": "大孔间是致密结构，宽角 X 射线散射估算孔径约三点六埃。",
+      "subtitle_text": "蛋形大孔 + 致密结构；WAXS 孔径约 3.6 Å",
+      "audio_file": "dist/audio/lines/L07_48k.wav",
+      "audio_url": "/audio/L07_48k.wav",
+      "sha256": "7842cbfbe0acb381a7e996595f45a1699efa9fa4835fc0d012377f6376c78a22",
+      "duration_sec": 5.6163,
+      "start_sec": 37.1544,
+      "end_sec": 42.7707,
+      "gap_after_sec": 1.3,
+      "focus": [
+        "致密结构",
+        "宽角 X 射线散射（不读字母 W-A-X-S）",
+        "三点六埃（不读字母 Å）"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-007",
+          "display_form": "Å",
+          "tts_form": "埃",
+          "phrase": "三点六埃",
+          "expected": "“埃”不读字母 Å"
+        },
+        {
+          "term_id": "T-009",
+          "display_form": "WAXS",
+          "tts_form": "宽角 X 射线散射",
+          "phrase": "宽角 X 射线散射",
+          "expected": "全称，不逐个读字母 W-A-X-S"
+        }
+      ]
+    },
+    {
+      "line_id": "L08",
+      "tts_text": "转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。",
+      "subtitle_text": "3.6 Å 致密孔；膜厚 1.4 µm（水合离子尺寸为转引值）",
+      "audio_file": "dist/audio/lines/L08_48k.wav",
+      "audio_url": "/audio/L08_48k.wav",
+      "sha256": "a8d895023634f22319378511bf2fd291c2ec4f90d5f73936ae08a73cf6bf5a75",
+      "duration_sec": 5.9298,
+      "start_sec": 44.0707,
+      "end_sec": 50.0005,
+      "gap_after_sec": 1.2,
+      "focus": [
+        "转引的",
+        "水合离子",
+        "三点六埃",
+        "一点四微米（不读“mu m”）"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-007",
+          "display_form": "Å",
+          "tts_form": "埃",
+          "phrase": "三点六埃",
+          "expected": "与 L07 一致"
+        },
+        {
+          "term_id": "T-008",
+          "display_form": "µm",
+          "tts_form": "微米",
+          "phrase": "一点四微米",
+          "expected": "“微米”不读 mu m"
+        }
+      ]
+    },
+    {
+      "line_id": "L09",
+      "tts_text": "作者认为，超薄膜厚度和较高亲水性，有助于减轻小孔对质子传输的不利影响。",
+      "subtitle_text": "作者解释：超薄膜厚度 + 较高亲水性，减轻小孔对质子传输的不利影响",
+      "audio_file": "dist/audio/lines/L09_48k.wav",
+      "audio_url": "/audio/L09_48k.wav",
+      "sha256": "c12e949d8c23b755155e808b4fd9710ff55607f0775c5d0279416d39ce5ecacb",
+      "duration_sec": 6.7135,
+      "start_sec": 51.2005,
+      "end_sec": 57.914,
+      "gap_after_sec": 1.2,
+      "focus": [
+        "作者认为",
+        "超薄膜厚度",
+        "较高亲水性"
+      ],
+      "term_occurrences": []
+    },
+    {
+      "line_id": "L10",
+      "tts_text": "四价钒酰离子渗透率，约为纳菲昂二一二的二百六十四分之一。",
+      "subtitle_text": "VO²⁺ 渗透率：2.28×10⁻⁷ vs 6.01×10⁻⁵ cm²/h（约 1/264，派生值）",
+      "audio_file": "dist/audio/lines/L10_48k.wav",
+      "audio_url": "/audio/L10_48k.wav",
+      "sha256": "2137ce9feb51f9a66255920f346fb819c2f07e91b41631bf5b2e3f1d13f52f6e",
+      "duration_sec": 5.1461,
+      "start_sec": 59.114,
+      "end_sec": 64.2601,
+      "gap_after_sec": 1.0,
+      "focus": [
+        "四价钒酰离子（“酰”读 xiān，不读 xī）",
+        "纳菲昂二一二（不是“二百一十二”）",
+        "二百六十四分之一"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-002",
+          "display_form": "VO²⁺",
+          "tts_form": "四价钒酰离子",
+          "phrase": "四价钒酰",
+          "expected": "“四价钒酰离子渗透率”：“酰”读 xiān，不读 xī"
+        },
+        {
+          "term_id": "T-006",
+          "display_form": "Nafion 212",
+          "tts_form": "纳菲昂二一二",
+          "phrase": "纳菲昂二一二",
+          "expected": "不是“二百一十二”，不读英文 Nafion"
+        },
+        {
+          "term_id": "T-016",
+          "display_form": "1/264",
+          "tts_form": "二百六十四分之一",
+          "phrase": "二百六十四分之一",
+          "expected": "“二百六十四分之一”，不是“二百六十四倍”"
+        }
+      ]
+    },
+    {
+      "line_id": "L11",
+      "tts_text": "面积电阻零点零一五欧姆平方厘米，约为纳菲昂二一二的五分之一。",
+      "subtitle_text": "面积电阻：0.015 vs 0.08 Ω·cm²（约 1/5）",
+      "audio_file": "dist/audio/lines/L11_48k.wav",
+      "audio_url": "/audio/L11_48k.wav",
+      "sha256": "8ca61f6e165033dee62ca8d43da12448a24c10b5b611ba9739fe44522e99aae9",
+      "duration_sec": 5.747,
+      "start_sec": 65.2601,
+      "end_sec": 71.0071,
+      "gap_after_sec": 1.1,
+      "focus": [
+        "面积电阻",
+        "零点零一五欧姆平方厘米（不读 Ω / cm²）",
+        "纳菲昂二一二",
+        "五分之一"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-006",
+          "display_form": "Nafion 212",
+          "tts_form": "纳菲昂二一二",
+          "phrase": "纳菲昂二一二",
+          "expected": "与 L10 读法必须一致"
+        },
+        {
+          "term_id": "T-010",
+          "display_form": "Ω·cm²",
+          "tts_form": "欧姆平方厘米",
+          "phrase": "欧姆平方厘米",
+          "expected": "不读 omega / cm²"
+        },
+        {
+          "term_id": "T-017",
+          "display_form": "1/5",
+          "tts_form": "五分之一",
+          "phrase": "五分之一",
+          "expected": "“五分之一”，不是“五倍”"
+        }
+      ]
+    },
+    {
+      "line_id": "L12",
+      "tts_text": "单电池在二百毫安每平方厘米下，能量效率百分之八十一点七二，稳定循环五百圈。",
+      "subtitle_text": "单电池 · 200 mA/cm²：EE 81.72%，500 圈",
+      "audio_file": "dist/audio/lines/L12_48k.wav",
+      "audio_url": "/audio/L12_48k.wav",
+      "sha256": "61865ae7b60460b82808d38f3ab9fe688f6f464e0743931f86fd273e90f82083",
+      "duration_sec": 6.9486,
+      "start_sec": 72.1071,
+      "end_sec": 79.0556,
+      "gap_after_sec": 1.4,
+      "focus": [
+        "单电池",
+        "二百毫安每平方厘米",
+        "能量效率",
+        "百分之八十一点七二",
+        "五百圈"
+      ],
+      "term_occurrences": [
+        {
+          "term_id": "T-011",
+          "display_form": "mA/cm²",
+          "tts_form": "毫安每平方厘米",
+          "phrase": "毫安每平方厘米",
+          "expected": "不读字母缩写 mA/cm²"
+        },
+        {
+          "term_id": "T-014",
+          "display_form": "EE",
+          "tts_form": "能量效率",
+          "phrase": "能量效率",
+          "expected": "“能量效率百分之八十一点七二”"
+        }
+      ]
+    },
+    {
+      "line_id": "L13",
+      "tts_text": "这只是单电池结果；作者解释待验证，电堆和长期运行待检验。",
+      "subtitle_text": "单电池结果；机制解释、电堆和长期运行仍待验证",
+      "audio_file": "dist/audio/lines/L13_48k.wav",
+      "audio_url": "/audio/L13_48k.wav",
+      "sha256": "f9c30982efe1eadeafbdaf06b89d876b4927dacf84fe2fc5c8bea98cfea8eac3",
+      "duration_sec": 5.2767,
+      "start_sec": 80.4556,
+      "end_sec": 85.7324,
+      "gap_after_sec": 0.0,
+      "focus": [
+        "作者解释",
+        "待验证",
+        "电堆",
+        "长期运行待检验"
+      ],
+      "term_occurrences": []
+    }
+  ],
+  "terms": [
+    {
+      "term_id": "T-001",
+      "display_form": "VO₂⁺",
+      "tts_form": "五价钒离子",
+      "pronunciation": "wǔ jià fán lí zǐ",
+      "spoken_rendering": "五价（L03 口播“正极液是五价和四价钒”，公式 VO₂⁺ 本身不朗读）",
+      "notes": "不得读成四价；VO₂⁺ 中 V 为 +5。",
+      "occurrences": [
+        {
+          "line_id": "L03",
+          "phrase": "五价",
+          "expected": "“五价和四价钒”中的“五价”（VO₂⁺ 公式本身不朗读）"
+        }
+      ]
+    },
+    {
+      "term_id": "T-002",
+      "display_form": "VO²⁺",
+      "tts_form": "四价钒酰离子",
+      "pronunciation": "sì jià fán xiān lí zǐ",
+      "spoken_rendering": "四价钒酰离子（L10 口播“四价钒酰离子渗透率”；L03 口播“四价”）",
+      "notes": "不得读成五价；VO²⁺ 中 V 为 +4。",
+      "occurrences": [
+        {
+          "line_id": "L03",
+          "phrase": "四价",
+          "expected": "“五价和四价钒”中的“四价”"
+        },
+        {
+          "line_id": "L10",
+          "phrase": "四价钒酰",
+          "expected": "“四价钒酰离子渗透率”：“酰”读 xiān，不读 xī"
+        }
+      ]
+    },
+    {
+      "term_id": "T-003",
+      "display_form": "V³⁺",
+      "tts_form": "三价钒离子",
+      "pronunciation": "sān jià fán lí zǐ",
+      "spoken_rendering": "三价（L03 口播“负极液是三价和二价钒”）",
+      "notes": "V³⁺ 中 V 为 +3。",
+      "occurrences": [
+        {
+          "line_id": "L03",
+          "phrase": "三价",
+          "expected": "“负极液是三价和二价钒”中的“三价”"
+        }
+      ]
+    },
+    {
+      "term_id": "T-004",
+      "display_form": "V²⁺",
+      "tts_form": "二价钒离子",
+      "pronunciation": "èr jià fán lí zǐ",
+      "spoken_rendering": "二价（L03 口播“三价和二价钒”）",
+      "notes": "V²⁺ 中 V 为 +2。",
+      "occurrences": [
+        {
+          "line_id": "L03",
+          "phrase": "二价",
+          "expected": "“三价和二价钒”中的“二价”"
+        }
+      ]
+    },
+    {
+      "term_id": "T-005",
+      "display_form": "NPBI",
+      "tts_form": "刚性含萘聚苯并咪唑",
+      "pronunciation": "gāng xìng hán nài jù běn bìng mī zuò",
+      "spoken_rendering": "刚性含萘聚苯并咪唑（L06 全称口播）",
+      "notes": "论文全称 rigid naphthalene-containing polybenzimidazole；不可简称为普通 PBI。",
+      "occurrences": [
+        {
+          "line_id": "L06",
+          "phrase": "刚性含萘聚苯并咪唑",
+          "expected": "全称逐字（刚性-含萘-聚苯并咪唑），不简读为 PBI"
+        }
+      ]
+    },
+    {
+      "term_id": "T-006",
+      "display_form": "Nafion 212",
+      "tts_form": "纳菲昂二一二",
+      "pronunciation": "nà fēi áng èr yī èr",
+      "spoken_rendering": "纳菲昂二一二（L10、L11 口播）",
+      "notes": "Nafion 为商品名，中文读法统一为“纳菲昂”。",
+      "occurrences": [
+        {
+          "line_id": "L10",
+          "phrase": "纳菲昂二一二",
+          "expected": "不是“二百一十二”，不读英文 Nafion"
+        },
+        {
+          "line_id": "L11",
+          "phrase": "纳菲昂二一二",
+          "expected": "与 L10 读法必须一致"
+        }
+      ]
+    },
+    {
+      "term_id": "T-007",
+      "display_form": "Å",
+      "tts_form": "埃",
+      "pronunciation": "āi",
+      "spoken_rendering": "埃（L07“三点六埃”、L08“三点六埃”）",
+      "notes": "1 Å = 0.1 nm；TTS 不读字母 A。",
+      "occurrences": [
+        {
+          "line_id": "L07",
+          "phrase": "三点六埃",
+          "expected": "“埃”不读字母 Å"
+        },
+        {
+          "line_id": "L08",
+          "phrase": "三点六埃",
+          "expected": "与 L07 一致"
+        }
+      ]
+    },
+    {
+      "term_id": "T-008",
+      "display_form": "µm",
+      "tts_form": "微米",
+      "pronunciation": "wēi mǐ",
+      "spoken_rendering": "微米（L08“膜厚仅一点四微米”）",
+      "notes": "TTS 不读“mu m”。",
+      "occurrences": [
+        {
+          "line_id": "L08",
+          "phrase": "一点四微米",
+          "expected": "“微米”不读 mu m"
+        }
+      ]
+    },
+    {
+      "term_id": "T-009",
+      "display_form": "WAXS",
+      "tts_form": "宽角 X 射线散射",
+      "pronunciation": "kuān jiǎo X shè xiàn sàn shè",
+      "spoken_rendering": "宽角 X 射线散射（L07 全称口播）",
+      "notes": "首次出现读全称；不要读成单个字母串。",
+      "occurrences": [
+        {
+          "line_id": "L07",
+          "phrase": "宽角 X 射线散射",
+          "expected": "全称，不逐个读字母 W-A-X-S"
+        }
+      ]
+    },
+    {
+      "term_id": "T-010",
+      "display_form": "Ω·cm²",
+      "tts_form": "欧姆平方厘米",
+      "pronunciation": "ōu mǔ píng fāng lí mǐ",
+      "spoken_rendering": "欧姆平方厘米（L11“零点零一五欧姆平方厘米”）",
+      "notes": "不读“omega cm2”。",
+      "occurrences": [
+        {
+          "line_id": "L11",
+          "phrase": "欧姆平方厘米",
+          "expected": "不读 omega / cm²"
+        }
+      ]
+    },
+    {
+      "term_id": "T-011",
+      "display_form": "mA/cm²",
+      "tts_form": "毫安每平方厘米",
+      "pronunciation": "háo ān měi píng fāng lí mǐ",
+      "spoken_rendering": "毫安每平方厘米（L12“二百毫安每平方厘米”）",
+      "notes": "不读字母缩写。",
+      "occurrences": [
+        {
+          "line_id": "L12",
+          "phrase": "毫安每平方厘米",
+          "expected": "不读字母缩写 mA/cm²"
+        }
+      ]
+    },
+    {
+      "term_id": "T-014",
+      "display_form": "EE",
+      "tts_form": "能量效率",
+      "pronunciation": "néng liàng xiào lǜ",
+      "spoken_rendering": "能量效率（L12“能量效率百分之八十一点七二”）",
+      "notes": "L12 旁白读“能量效率”。",
+      "occurrences": [
+        {
+          "line_id": "L12",
+          "phrase": "能量效率",
+          "expected": "“能量效率百分之八十一点七二”"
+        }
+      ]
+    },
+    {
+      "term_id": "T-016",
+      "display_form": "1/264",
+      "tts_form": "二百六十四分之一",
+      "pronunciation": "èr bǎi liù shí sì fēn zhī yī",
+      "spoken_rendering": "二百六十四分之一（L10 口播）",
+      "notes": "由 6.01×10⁻⁵ / 2.28×10⁻⁷ ≈ 263.6 取整；不是论文直接给出的倍数。",
+      "occurrences": [
+        {
+          "line_id": "L10",
+          "phrase": "二百六十四分之一",
+          "expected": "“二百六十四分之一”，不是“二百六十四倍”"
+        }
+      ]
+    },
+    {
+      "term_id": "T-017",
+      "display_form": "1/5",
+      "tts_form": "五分之一",
+      "pronunciation": "wǔ fēn zhī yī",
+      "spoken_rendering": "五分之一（L11 口播）",
+      "notes": "由 0.08 / 0.015 ≈ 5.33 得到的约数；论文表述为 approximately five times lower。",
+      "occurrences": [
+        {
+          "line_id": "L11",
+          "phrase": "五分之一",
+          "expected": "“五分之一”，不是“五倍”"
+        }
+      ]
+    }
+  ],
+  "display_only_terms": [
+    {
+      "term_id": "T-012",
+      "display_form": "cm²/h",
+      "tts_form": "平方厘米每小时",
+      "notes": "不读“cm2 per h”。",
+      "state": "not_spoken / not_applicable_display_only"
+    },
+    {
+      "term_id": "T-013",
+      "display_form": "CE",
+      "tts_form": "库仑效率",
+      "notes": "当前 L12 旁白只读能量效率；若后续加入 CE，使用本读法。",
+      "state": "not_spoken / not_applicable_display_only"
+    },
+    {
+      "term_id": "T-015",
+      "display_form": "2.28×10⁻⁷",
+      "tts_form": "二点二八乘十的负七次方",
+      "notes": "画面保留精确值；当前旁白只说相对倍数“二百六十四分之一”。",
+      "state": "not_spoken / not_applicable_display_only"
+    }
+  ]
+}
