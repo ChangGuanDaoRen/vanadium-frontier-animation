@@ -1,6 +1,6 @@
 {
-  "script_version": "v003",
-  "proposal_status": "pending_user_approval",
+  "script_version": "v004",
+  "proposal_status": "approved_via_user_delegation",
   "assumed_topic": "direction_A",
   "target_duration_sec": 90,
   "target_duration_status": "proposed",
@@ -8,7 +8,7 @@
   "estimated_total_duration_sec": 91.9,
   "fps": 30,
   "planning_speech_rate_chars_per_sec": 3.7,
-  "notes": "v003 为 M2.2 科学表达收尾稿；90 秒与方向 A 仍为提案，尚未获用户批准。完整旁白的实际时长将在 M4 正式配音阶段测量。",
+  "notes": "v004 为 M2 最终制作稿：v003 基础上仅将 L08 改为“转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。”；经用户委托按推荐方案接受（approved_via_user_delegation，见 docs/09-production-decisions.md）。完整旁白实际时长以 M4 实测音频为准。",
   "lines": [
     {
       "line_id": "L01",
@@ -26,7 +26,7 @@
       "pronunciation_notes": [],
       "char_count": 16,
       "est_seconds": 4.32,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L02",
@@ -46,7 +46,7 @@
       ],
       "char_count": 17,
       "est_seconds": 4.59,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L03",
@@ -66,7 +66,7 @@
       ],
       "char_count": 20,
       "est_seconds": 5.41,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L04",
@@ -86,7 +86,7 @@
       ],
       "char_count": 29,
       "est_seconds": 7.84,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L05",
@@ -107,7 +107,7 @@
       ],
       "char_count": 24,
       "est_seconds": 6.49,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L06",
@@ -127,7 +127,7 @@
       ],
       "char_count": 21,
       "est_seconds": 5.68,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L07",
@@ -151,24 +151,24 @@
       ],
       "char_count": 23,
       "est_seconds": 6.22,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L08",
       "section_id": "mechanism",
       "order": 8,
       "display_text": "NPBI@HEP 致密孔 ≈3.6 Å（WAXS 推算）；水合钒离子 >8.1 Å（转引）；水合质子 4.12 Å（转引）；膜厚 1.4 µm",
-      "tts_text": "论文称，致密孔小于两种水合离子，尺寸为转引值；膜厚仅一点四微米。",
+      "tts_text": "转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。",
       "subtitle_text": "3.6 Å 致密孔；膜厚 1.4 µm（水合离子尺寸为转引值）",
       "evidence_ids": [
         "E-008",
         "E-010"
       ],
-      "purpose": "说明致密孔同时小于水合钒离子和水合质子（水合离子尺寸为论文转引值），并给出 1.4 µm 膜厚",
+      "purpose": "说明转引的水合离子尺寸都大于 WAXS 推算的 3.6 Å 致密孔，并给出 1.4 µm 膜厚",
       "factual": true,
       "visual_intent": "宏观膜截面与厚度标尺、3.6 Å 致密孔标注、水合钒离子和水合质子的尺寸标注分开显示，水合离子尺寸标注“转引”；钒离子交叉受抑制用功能性箭头表示，质子传输用示意性流线表示；不画成 3.6 Å 孔只挡钒、放质子的简单筛分；画面标注“示意图，非严格比例”",
       "pronunciation_notes": [
-        "Å 读“埃”；µm 读“微米”；水合钒离子 >8.1 Å 与水合质子 4.12 Å 均为论文转引值，旁白明示“尺寸为转引值”"
+        "Å 读“埃”；µm 读“微米”；“转引的”置于句首，明确水合离子尺寸（>8.1 Å、4.12 Å）是论文转引值，3.6 Å 为本文 WAXS 推算"
       ],
       "visual_constraints": [
         "示意图，非严格比例",
@@ -181,7 +181,7 @@
       ],
       "char_count": 28,
       "est_seconds": 7.57,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L09",
@@ -207,7 +207,7 @@
       ],
       "char_count": 32,
       "est_seconds": 8.65,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L10",
@@ -246,7 +246,7 @@
       ],
       "char_count": 26,
       "est_seconds": 7.03,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L11",
@@ -284,7 +284,7 @@
       ],
       "char_count": 28,
       "est_seconds": 7.57,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L12",
@@ -309,7 +309,7 @@
       ],
       "char_count": 34,
       "est_seconds": 9.19,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     },
     {
       "line_id": "L13",
@@ -333,7 +333,10 @@
       ],
       "char_count": 25,
       "est_seconds": 6.76,
-      "status": "draft"
+      "status": "approved_via_user_delegation"
     }
-  ]
+  ],
+  "decision_source": "user_delegated_recommendation",
+  "decision_date": "2026-12-24",
+  "decision_record": "docs/09-production-decisions.md"
 }

@@ -99,10 +99,17 @@ def main() -> int:
     ev_map = {e.get("evidence_id"): e for e in evidence if isinstance(e, dict)}
 
     # 2. Top-level script fields
-    if script.get("script_version") != "v003":
-        err("script", f"script_version expected v003, got {script.get('script_version')!r}")
-    if script.get("proposal_status") != "pending_user_approval":
-        err("script", "proposal_status must remain pending_user_approval (do not mark approved)")
+    ALLOWED_STATUSES = ("pending_user_approval", "approved_via_user_delegation", "frozen")
+    if script.get("script_version") != "v004":
+        err("script", f"script_version expected v004, got {script.get('script_version')!r}")
+    approval_status = script.get("proposal_status")
+    if approval_status not in ALLOWED_STATUSES:
+        err("script", f"proposal_status must be one of {ALLOWED_STATUSES}, got {approval_status!r}")
+    if approval_status == "approved_via_user_delegation":
+        if script.get("decision_source") != "user_delegated_recommendation":
+            err("script", "decision_source must be user_delegated_recommendation when approved_via_user_delegation")
+        if not isinstance(script.get("decision_record"), str) or not script.get("decision_record"):
+            err("script", "decision_record must name the decision record document")
     if script.get("assumed_topic") != "direction_A":
         err("script", "assumed_topic must be direction_A")
     if script.get("target_duration_sec") != 90:
@@ -171,8 +178,10 @@ def main() -> int:
         for field in ("evidence_ids", "pronunciation_notes"):
             if not isinstance(line.get(field), list):
                 err(lid, f"{field} must be an array")
-        if not isinstance(line.get("status"), str) or line.get("status") != "draft":
-            err(lid, f"status must remain draft, got {line.get('status')!r}")
+        line_status = line.get("status")
+        expected_line_status = "draft" if approval_status == "pending_user_approval" else approval_status
+        if not isinstance(line_status, str) or line_status != expected_line_status:
+            err(lid, f"status must be {expected_line_status!r} to match proposal_status {approval_status!r}, got {line_status!r}")
 
         display = line.get("display_text", "")
         tts = line.get("tts_text", "")
@@ -273,7 +282,10 @@ def main() -> int:
                 check(needle in display, f"L08 display_text must contain {needle!r}")
             check("<" not in display, "L08 display_text must not use ambiguous < comparisons")
             check("转引" in tts, "L08 tts_text must state that the hydrated-ion sizes are cited values (转引)")
+            check("转引的水合离子尺寸" in tts, "L08 tts_text must place 转引 on the hydrated-ion sizes")
             check("水合离子" in tts, "L08 tts_text must name the hydrated ions")
+            check("都大于" in tts, "L08 tts_text must state both hydrated ions are larger")
+            check("三点六埃" in tts, "L08 tts_text must restate the 3.6 Å dense pore size")
             check("一点四微米" in tts, "L08 tts_text must state the 1.4 µm membrane thickness")
             check("致密孔" in tts, "L08 tts_text must refer to the dense-structure pores")
             check(not any(w in tts for w in ("挡住", "筛")), "L08 tts_text must not describe a simple sieving mechanism")

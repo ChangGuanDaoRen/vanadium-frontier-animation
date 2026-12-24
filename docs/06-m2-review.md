@@ -2,8 +2,8 @@
 
 - 日期：2026-12-23
 - 阶段：本文分两部分——第 1–11 节为 **M2.1（v002）** 记录（历史）；第 12 节起为 **M2.2（v003）** 记录（当前）。
-- 当前版本：`v003`（`pending_user_approval`）
-- 状态：方向 A、90 秒、浅色视觉方向仍为**待用户确认**；TTS 参数已由用户于 2026-12-23 决定（见 `docs/07-m3-tts-test.md`）。**M2.2 阶段未调用 Fish Audio、未生成任何音频/字幕/分镜/HTML/MP4。**
+- 当前版本：`v004`（`approved_via_user_delegation`，见 §19 与 `docs/09-production-decisions.md`）
+- 状态：方向 A、约 90 秒、浅色视觉方向经**用户委托按推荐方案**采用（2026-12-24，`decision_source=user_delegated_recommendation`）；TTS 参数已由用户于 2026-12-23 直接决定（见 `docs/07-m3-tts-test.md`）。**M2.2 阶段未调用 Fish Audio、未生成任何音频/字幕/分镜/HTML/MP4。**
 
 ---
 
@@ -286,3 +286,21 @@ duration_target_89_92=PASS
 - `docs/01-content-brief.md`：D4 行更新为 M3 已决定（网页版免费额度、熊大、S3 Pro、不充值、不用 API Key）
 - `docs/08-m4-audio-production-plan.md`：新增 M4 正式配音执行方案（本轮不执行）
 - `data/pronunciation.json`：未改，17 个术语仍为 `pending_audio_test`
+
+
+---
+
+## 第 3 部分：v003 → v004（M2 最终制作稿）
+
+- 日期：2026-12-24
+- 决策：用户委托按推荐方案接受（`docs/09-production-decisions.md`）；`data/script.json` 的 `proposal_status` 由 `pending_user_approval` 改为 `approved_via_user_delegation`，并新增 `decision_source=user_delegated_recommendation`、`decision_date=2026-12-24`、`decision_record=docs/09-production-decisions.md`；每行 `status` 同步改为 `approved_via_user_delegation`。
+- 唯一内容改动（L08 口播口语化）：
+
+| 项 | v003 | v004 |
+|---|---|---|
+| L08 `tts_text` | 论文称，致密孔小于两种水合离子，尺寸为转引值；膜厚仅一点四微米。 | 转引的水合离子尺寸，都大于三点六埃的致密孔；膜厚仅一点四微米。 |
+
+- 理由：v003 的“尺寸为转引值”紧跟在“两种水合离子”之后但可能被听成修饰“致密孔”（即误以为 3.6 Å 也是转引值）；v004 把“转引的”放在句首，只修饰水合离子尺寸，且复述“三点六埃”便于纯听觉理解。
+- 字数与估算不变：L08 仍为 28 汉字 / 7.57 s；总字数 323、语音估算 87.30 s、总估算 91.90 s（`python tools/check_script.py` 重算通过）。
+- `tools/check_script.py`：期望版本改为 `v004`；允许 `proposal_status` ∈ {`pending_user_approval`, `approved_via_user_delegation`, `frozen`}；`approved_via_user_delegation` 时必须给出 `decision_source=user_delegated_recommendation` 与 `decision_record`；行 `status` 必须与顶层状态一致（待审批时为 `draft`，否则同名）；L08 新增“转引的水合离子尺寸”“都大于”“三点六埃”断言。
+- `display_text` / `subtitle_text` / `visual_intent` / `visual_constraints` 未变。
