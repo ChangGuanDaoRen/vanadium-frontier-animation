@@ -71,6 +71,31 @@ def main() -> int:
     if covered_lines != [l["line_id"] for l in script["lines"]]:
         errors.append(f"line coverage {covered_lines} != script order")
 
+    # M9: shot boundary rule — shot i starts when line i's speech starts (first shot from frame 0)
+    # and lasts until line i+1's speech starts (last shot to total_frames). Pauses keep the previous scene.
+    if not sb.get("shot_boundary_rule"):
+        errors.append("missing shot_boundary_rule")
+    pb = sb.get("pause_behavior") or {}
+    if pb.get("subtitle") != "hidden outside [line.start_frame, line.end_frame)":
+        errors.append("pause_behavior.subtitle policy missing/incorrect")
+    if not pb.get("scene"):
+        errors.append("pause_behavior.scene missing")
+    tl_lines = tl["lines"]
+    for i, s in enumerate(shots):
+        want_start = 0 if i == 0 else tl_lines[i]["start_frame"]
+        want_end = tl_lines[i + 1]["start_frame"] if i < len(shots) - 1 else tl["total_frames"]
+        if s["start_frame"] != want_start:
+            errors.append(f"{s['shot_id']}: start_frame {s['start_frame']} != line start {want_start}")
+        if s["end_frame"] != want_end:
+            errors.append(f"{s['shot_id']}: end_frame {s['end_frame']} != next line start / total {want_end}")
+        if s.get("speech_start_frame") != tl_lines[i]["start_frame"] or s.get("speech_end_frame") != tl_lines[i]["end_frame"]:
+            errors.append(f"{s['shot_id']}: speech frame bounds do not match timeline")
+        if s.get("gap_tail_sec") != tl_lines[i].get("gap_after_sec"):
+            errors.append(f"{s['shot_id']}: gap_tail_sec {s.get('gap_tail_sec')} != timeline gap_after_sec {tl_lines[i].get('gap_after_sec')}")
+        # the line's speech must lie fully inside the shot (never cut off before speech ends)
+        if not (s["start_frame"] <= tl_lines[i]["start_frame"] and tl_lines[i]["end_frame"] <= s["end_frame"]):
+            errors.append(f"{s['shot_id']}: speech interval not contained in shot")
+
     alltext = {s["shot_id"]: " ".join(s["on_screen_text"]) + " " + " ".join(s["visual_constraints"]) + " " + s["visual_goal"] for s in shots}
     def need(shot, needle):
         if needle not in alltext[shot]:

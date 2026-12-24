@@ -116,3 +116,31 @@
 | 2.28×10⁻⁷ | 二点二八乘十的负七次方 | pending_audio_test（未听检） |
 | 1/264 | 二百六十四分之一 | pending_audio_test（未听检） |
 | 1/5 | 五分之一 | pending_audio_test（未听检） |
+
+---
+
+## 8. M9 补充：音频质检口径与节奏指标（2026-12-24）
+
+### 8.1 两类 QC 严格区分
+
+| 检查 | 完成程度 |
+|---|---|
+| 文件可读性（13 条 raw MP3 / selected MP3 / 48 kHz WAV / 母版 WAV） | 已完成（`tools/check_audio.py` PASS） |
+| 格式与采样率（44.1 kHz MP3；48 kHz 单声道 PCM s16le WAV） | 已完成 |
+| 文件完整性（时长与 WAV 帧数一致；SHA-256 与 §1 表一致；selected 与 raw 字节一致） | 已完成 |
+| 音量与削波（逐句峰值 −1.7～−3.4 dB，均值 −16.7～−19.0 dB，无削波） | 已完成 |
+| 时长（逐句 3.709–6.949 s，语音合计 71.732 s，未变） | 已完成 |
+| **实际词语发音** | **未完成人工听辨**（无音频输入/无 ASR；未装依赖） |
+| **专业术语是否读错** | **未完成人工听辨** |
+
+不得把前五项 PASS 当成后两项 PASS。`data/pronunciation.json` 中 14 个口播术语保持 `tts_verification_status=pending_audio_test`、`audio_review_status=human_review_required`；3 个仅屏幕显示的术语（`cm²/h`、`CE`、`2.28×10⁻⁷`）改为 `tts_verification_status=not_spoken`、`audio_review_status=not_applicable_display_only`（它们本来就不在旁白里，不应标成“发音待验证”）。听检清单见 `docs/12-audio-listening-guide.md`。
+
+### 8.2 两种节奏指标
+
+| 指标 | 数值 | 说明 |
+|---|---:|---|
+| 原始语音片段平均语速 | 4.50 字/秒（323 汉字 / 71.732 s） | 13 条语音没有变速/拉伸；L08–L13 六句 4.72–5.05 字/秒，仍高于 4.5 字/秒硬上限 |
+| 含句间停顿的整体课堂呈现节奏 | **3.80 字/秒**（323 / (71.732 + 13.2)） | 由 D8 的句间停顿（0.8–1.4 s，共 13.2 s）得到；**不是**发音速度 |
+
+- M4 原始记录（§1–§7）中的 `0.25 s × 12` 句间停顿为当时产物；M9 按 `data/pacing.json` 重建母版后，语音样本本身逐字节未变（13 条 `LXX_48k.wav` SHA-256 与 M8 基线一致），只有插入的静音长度改变。
+- 新母版总长 86.532 s（2596 帧 @ 30 fps，86.5333 s）；详见 `data/timeline.json` 与 `docs/12-m9-release-report.md`。

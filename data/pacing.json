@@ -1,0 +1,27 @@
+{
+  "pacing_version": "p1",
+  "script_version": "v004",
+  "decision_id": "D8",
+  "decision_source": "user_delegated_recommendation",
+  "decision_record": "docs/09-production-decisions.md",
+  "effective_date": "2026-12-24",
+  "head_sec": 0.8,
+  "tail_sec": 0.8,
+  "gaps": [
+    { "line_id": "L01", "gap_after_sec": 0.8 },
+    { "line_id": "L02", "gap_after_sec": 0.9 },
+    { "line_id": "L03", "gap_after_sec": 1.2 },
+    { "line_id": "L04", "gap_after_sec": 1.1 },
+    { "line_id": "L05", "gap_after_sec": 1.1 },
+    { "line_id": "L06", "gap_after_sec": 0.9 },
+    { "line_id": "L07", "gap_after_sec": 1.3 },
+    { "line_id": "L08", "gap_after_sec": 1.2 },
+    { "line_id": "L09", "gap_after_sec": 1.2 },
+    { "line_id": "L10", "gap_after_sec": 1.0 },
+    { "line_id": "L11", "gap_after_sec": 1.1 },
+    { "line_id": "L12", "gap_after_sec": 1.4 }
+  ],
+  "total_gap_sec": 13.2,
+  "note": "D8 课堂旁白节奏优化：不改变熊大音色、不重新生成旁白、不调速、不使用 atempo、不拉伸；只调整句间数字静音停顿（0.8–1.4 s）。原始语音片段本身未变，原始语音平均语速 4.50 字/秒（L08–L13 六句超过 4.5 字/秒硬上限）保持不变；本配置只改善包含停顿的整体课堂呈现节奏。L13 之后不设句间停顿，仅保留 tail_sec。",
+  "gap_reason": "课堂投影节奏：在转折处（L03 背景→问题、L07 结构→尺寸对照、L12 结果→边界）给更长的停顿，在连续叙述处（L01→L02、L05→L06）给较短停顿，便于学生跟上图像与数字。"
+}

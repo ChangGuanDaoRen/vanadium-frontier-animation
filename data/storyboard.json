@@ -3,7 +3,7 @@
   "script_version": "v004",
   "timeline": "data/timeline.json",
   "fps": 30,
-  "total_frames": 2290,
+  "total_frames": 2596,
   "colors": {
     "paper": "#F3EFE4",
     "ink": "#1E1C18",
@@ -23,9 +23,9 @@
       ],
       "label": "L01",
       "start_sec": 0.0,
-      "end_sec": 4.5,
+      "end_sec": 5.3,
       "start_frame": 0,
-      "end_frame": 135,
+      "end_frame": 159,
       "speech_start_sec": 0.8,
       "speech_end_sec": 4.5094,
       "camera": {
@@ -69,7 +69,10 @@
         "示意图，非严格比例",
         "不把两个电解液罐当作能量储存位置的唯一断言，仅作系统示意"
       ],
-      "transition": "硬切到价态环"
+      "transition": "硬切到价态环",
+      "speech_start_frame": 24,
+      "speech_end_frame": 135,
+      "gap_tail_sec": 0.8
     },
     {
       "shot_id": "S02",
@@ -77,12 +80,12 @@
         "L02"
       ],
       "label": "L02",
-      "start_sec": 4.5,
-      "end_sec": 8.7667,
-      "start_frame": 135,
-      "end_frame": 263,
-      "speech_start_sec": 4.7594,
-      "speech_end_sec": 8.7561,
+      "start_sec": 5.3,
+      "end_sec": 10.2,
+      "start_frame": 159,
+      "end_frame": 306,
+      "speech_start_sec": 5.3094,
+      "speech_end_sec": 9.3061,
       "camera": {
         "from": {
           "cx": 960,
@@ -126,7 +129,10 @@
         "颜色只表示氧化态：V(V) 黄、V(IV) 蓝、V(III) 绿、V(II) 紫",
         "不让观众误认为不同元素之间的转变"
       ],
-      "transition": "硬切到两罐对照"
+      "transition": "硬切到两罐对照",
+      "speech_start_frame": 159,
+      "speech_end_frame": 279,
+      "gap_tail_sec": 0.9
     },
     {
       "shot_id": "S03",
@@ -134,12 +140,12 @@
         "L03"
       ],
       "label": "L03",
-      "start_sec": 8.7667,
-      "end_sec": 14.0333,
-      "start_frame": 263,
-      "end_frame": 421,
-      "speech_start_sec": 9.0061,
-      "speech_end_sec": 14.0217,
+      "start_sec": 10.2,
+      "end_sec": 16.4333,
+      "start_frame": 306,
+      "end_frame": 493,
+      "speech_start_sec": 10.2061,
+      "speech_end_sec": 15.2217,
       "camera": {
         "from": {
           "cx": 960,
@@ -185,7 +191,10 @@
         "VO₂⁺=V(V) 五价、VO²⁺=V(IV) 四价、V³⁺=V(III) 三价、V²⁺=V(II) 二价",
         "颜色语义固定"
       ],
-      "transition": "硬切到膜剖面"
+      "transition": "硬切到膜剖面",
+      "speech_start_frame": 306,
+      "speech_end_frame": 457,
+      "gap_tail_sec": 1.2
     },
     {
       "shot_id": "S04",
@@ -193,12 +202,12 @@
         "L04"
       ],
       "label": "L04",
-      "start_sec": 14.0333,
-      "end_sec": 20.7667,
-      "start_frame": 421,
-      "end_frame": 623,
-      "speech_start_sec": 14.2717,
-      "speech_end_sec": 20.7762,
+      "start_sec": 16.4333,
+      "end_sec": 24.0333,
+      "start_frame": 493,
+      "end_frame": 721,
+      "speech_start_sec": 16.4217,
+      "speech_end_sec": 22.9262,
       "camera": {
         "from": {
           "cx": 960,
@@ -239,7 +248,10 @@
         "不表现膜只让质子通过",
         "质子传输只用示意流线"
       ],
-      "transition": "硬切到权衡示意"
+      "transition": "硬切到权衡示意",
+      "speech_start_frame": 493,
+      "speech_end_frame": 688,
+      "gap_tail_sec": 1.1
     },
     {
       "shot_id": "S05",
@@ -247,12 +259,12 @@
         "L05"
       ],
       "label": "L05",
-      "start_sec": 20.7667,
-      "end_sec": 26.3667,
-      "start_frame": 623,
-      "end_frame": 791,
-      "speech_start_sec": 21.0262,
-      "speech_end_sec": 26.3552,
+      "start_sec": 24.0333,
+      "end_sec": 30.4667,
+      "start_frame": 721,
+      "end_frame": 914,
+      "speech_start_sec": 24.0262,
+      "speech_end_sec": 29.3552,
       "camera": {
         "from": {
           "cx": 960,
@@ -293,7 +305,10 @@
         "不伪造实验曲线",
         "使用“往往”，不写绝对定律"
       ],
-      "transition": "硬切到 NPBI 材料"
+      "transition": "硬切到 NPBI 材料",
+      "speech_start_frame": 721,
+      "speech_end_frame": 881,
+      "gap_tail_sec": 1.1
     },
     {
       "shot_id": "S06",
@@ -301,12 +316,12 @@
         "L06"
       ],
       "label": "L06",
-      "start_sec": 26.3667,
-      "end_sec": 32.4,
-      "start_frame": 791,
-      "end_frame": 972,
-      "speech_start_sec": 26.6052,
-      "speech_end_sec": 32.4044,
+      "start_sec": 30.4667,
+      "end_sec": 37.1667,
+      "start_frame": 914,
+      "end_frame": 1115,
+      "speech_start_sec": 30.4552,
+      "speech_end_sec": 36.2544,
       "camera": {
         "from": {
           "cx": 960,
@@ -344,7 +359,10 @@
         "写明完整中文名称，不简写为普通 PBI",
         "示意图，非严格比例"
       ],
-      "transition": "硬切到膜结构放大"
+      "transition": "硬切到膜结构放大",
+      "speech_start_frame": 914,
+      "speech_end_frame": 1088,
+      "gap_tail_sec": 0.9
     },
     {
       "shot_id": "S07",
@@ -352,12 +370,12 @@
         "L07"
       ],
       "label": "L07",
-      "start_sec": 32.4,
-      "end_sec": 38.2667,
-      "start_frame": 972,
-      "end_frame": 1148,
-      "speech_start_sec": 32.6544,
-      "speech_end_sec": 38.2707,
+      "start_sec": 37.1667,
+      "end_sec": 44.0667,
+      "start_frame": 1115,
+      "end_frame": 1322,
+      "speech_start_sec": 37.1544,
+      "speech_end_sec": 42.7707,
       "camera": {
         "from": {
           "cx": 960,
@@ -401,7 +419,10 @@
         "3.6 Å 是致密区孔尺寸，不是孔壁厚度",
         "不宣称为原论文显微图"
       ],
-      "transition": "硬切到尺寸对照"
+      "transition": "硬切到尺寸对照",
+      "speech_start_frame": 1115,
+      "speech_end_frame": 1283,
+      "gap_tail_sec": 1.3
     },
     {
       "shot_id": "S08",
@@ -409,12 +430,12 @@
         "L08"
       ],
       "label": "L08",
-      "start_sec": 38.2667,
-      "end_sec": 44.4667,
-      "start_frame": 1148,
-      "end_frame": 1334,
-      "speech_start_sec": 38.5207,
-      "speech_end_sec": 44.4505,
+      "start_sec": 44.0667,
+      "end_sec": 51.2,
+      "start_frame": 1322,
+      "end_frame": 1536,
+      "speech_start_sec": 44.0707,
+      "speech_end_sec": 50.0005,
       "camera": {
         "from": {
           "cx": 960,
@@ -466,7 +487,10 @@
         "不画完整水合质子挤过 3.6 Å 孔",
         "不暗示简单孔径筛分机制"
       ],
-      "transition": "硬切到作者解释"
+      "transition": "硬切到作者解释",
+      "speech_start_frame": 1322,
+      "speech_end_frame": 1500,
+      "gap_tail_sec": 1.2
     },
     {
       "shot_id": "S09",
@@ -474,12 +498,12 @@
         "L09"
       ],
       "label": "L09",
-      "start_sec": 44.4667,
-      "end_sec": 51.4,
-      "start_frame": 1334,
-      "end_frame": 1542,
-      "speech_start_sec": 44.7005,
-      "speech_end_sec": 51.414,
+      "start_sec": 51.2,
+      "end_sec": 59.1,
+      "start_frame": 1536,
+      "end_frame": 1773,
+      "speech_start_sec": 51.2005,
+      "speech_end_sec": 57.914,
       "camera": {
         "from": {
           "cx": 960,
@@ -524,7 +548,10 @@
         "不画成已证实的微观传输路径",
         "示意图，非严格比例"
       ],
-      "transition": "硬切到渗透率图表"
+      "transition": "硬切到渗透率图表",
+      "speech_start_frame": 1536,
+      "speech_end_frame": 1737,
+      "gap_tail_sec": 1.2
     },
     {
       "shot_id": "S10",
@@ -532,12 +559,12 @@
         "L10"
       ],
       "label": "L10",
-      "start_sec": 51.4,
-      "end_sec": 56.8,
-      "start_frame": 1542,
-      "end_frame": 1704,
-      "speech_start_sec": 51.664,
-      "speech_end_sec": 56.8101,
+      "start_sec": 59.1,
+      "end_sec": 65.2667,
+      "start_frame": 1773,
+      "end_frame": 1958,
+      "speech_start_sec": 59.114,
+      "speech_end_sec": 64.2601,
       "camera": {
         "from": {
           "cx": 960,
@@ -583,7 +610,10 @@
         "派生值标注“派生值”",
         "保留渗透池、VO²⁺、1.4 µm 条件"
       ],
-      "transition": "硬切到面积电阻"
+      "transition": "硬切到面积电阻",
+      "speech_start_frame": 1773,
+      "speech_end_frame": 1928,
+      "gap_tail_sec": 1.0
     },
     {
       "shot_id": "S11",
@@ -591,12 +621,12 @@
         "L11"
       ],
       "label": "L11",
-      "start_sec": 56.8,
-      "end_sec": 62.8,
-      "start_frame": 1704,
-      "end_frame": 1884,
-      "speech_start_sec": 57.0601,
-      "speech_end_sec": 62.8071,
+      "start_sec": 65.2667,
+      "end_sec": 72.1,
+      "start_frame": 1958,
+      "end_frame": 2163,
+      "speech_start_sec": 65.2601,
+      "speech_end_sec": 71.0071,
       "camera": {
         "from": {
           "cx": 960,
@@ -641,7 +671,10 @@
         "同一坐标尺度，零基线",
         "不夸大差距"
       ],
-      "transition": "硬切到单电池结果"
+      "transition": "硬切到单电池结果",
+      "speech_start_frame": 1958,
+      "speech_end_frame": 2130,
+      "gap_tail_sec": 1.1
     },
     {
       "shot_id": "S12",
@@ -649,12 +682,12 @@
         "L12"
       ],
       "label": "L12",
-      "start_sec": 62.8,
-      "end_sec": 70.0,
-      "start_frame": 1884,
-      "end_frame": 2100,
-      "speech_start_sec": 63.0571,
-      "speech_end_sec": 70.0056,
+      "start_sec": 72.1,
+      "end_sec": 80.4667,
+      "start_frame": 2163,
+      "end_frame": 2414,
+      "speech_start_sec": 72.1071,
+      "speech_end_sec": 79.0556,
       "camera": {
         "from": {
           "cx": 960,
@@ -698,7 +731,10 @@
         "不得画成工业电堆或商业化系统",
         "示意图，非严格比例"
       ],
-      "transition": "硬切回系统全景"
+      "transition": "硬切回系统全景",
+      "speech_start_frame": 2163,
+      "speech_end_frame": 2372,
+      "gap_tail_sec": 1.4
     },
     {
       "shot_id": "S13",
@@ -706,12 +742,12 @@
         "L13"
       ],
       "label": "L13",
-      "start_sec": 70.0,
-      "end_sec": 76.3333,
-      "start_frame": 2100,
-      "end_frame": 2290,
-      "speech_start_sec": 70.2556,
-      "speech_end_sec": 75.5324,
+      "start_sec": 80.4667,
+      "end_sec": 86.5333,
+      "start_frame": 2414,
+      "end_frame": 2596,
+      "speech_start_sec": 80.4556,
+      "speech_end_sec": 85.7324,
       "camera": {
         "from": {
           "cx": 960,
@@ -754,7 +790,17 @@
         "不得把作者解释画成已证实微观过程",
         "示意图，非严格比例"
       ],
-      "transition": "结束，末帧静止"
+      "transition": "结束，末帧静止",
+      "speech_start_frame": 2414,
+      "speech_end_frame": 2572,
+      "gap_tail_sec": 0.0
     }
-  ]
+  ],
+  "pacing_version": "p1",
+  "shot_boundary_rule": "shot i covers [line i start_frame, line i+1 start_frame) (first shot starts at 0; last shot ends at total_frames); the gap after a line keeps the previous scene on screen",
+  "pause_behavior": {
+    "subtitle": "hidden outside [line.start_frame, line.end_frame)",
+    "scene": "previous line's scene remains, with ongoing slow camera move and ambient motion",
+    "entry": "next scene begins only when the next line's speech starts"
+  }
 }

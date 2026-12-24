@@ -38,7 +38,7 @@
     const cam = camAt(shot, frame);
     withCamera(cam, () => { SCENES[idx](t, dur, shot); });
     window.LAYOUT = getLayout();
-    if (!RENDER) updateSubtitle(idx);
+    if (!RENDER) updateSubtitle(frame);
     return window.LAYOUT;
   }
 
@@ -67,11 +67,12 @@
     const lid = SHOTS[idx].line_ids[0];
     return TL.lines.find(l => l.line_id === lid);
   }
-  function updateSubtitle(idx) {
+  function updateSubtitle(frame) {
     if (!subEl) return;
     if (!subChk || !subChk.checked) { subEl.style.display = 'none'; return; }
-    const line = lineOfShot(idx);
-    if (!line) { subEl.style.display = 'none'; return; }
+    // show subtitle only while the current frame is inside a line's real speech interval
+    const line = TL.lines.find(l => frame >= l.start_frame && frame < l.end_frame);
+    if (!line) { subEl.style.display = 'none'; subEl.textContent = ''; return; }
     const script = window.__SCRIPT__;
     const sl = script.lines.find(l => l.line_id === line.line_id);
     subEl.textContent = sl ? sl.subtitle_text : '';
@@ -95,9 +96,22 @@
     baseFrame = f; baseTime = performance.now();
     draw(f); refreshUI(f);
   }
+  function startPlaying() {
+    if (curFrame >= FRAMES - 1) seekTo(0);   // restart from the top when the film has ended
+    baseFrame = curFrame; baseTime = performance.now();
+    setPlaying(true);
+  }
   function tick(now) {
     if (playing) {
-      const f = (baseFrame + ((now - baseTime) / 1000) * FPS) % FRAMES;
+      let f = baseFrame + ((now - baseTime) / 1000) * FPS;
+      if (f >= FRAMES - 1) {                 // stop on the last frame (no wrap-around loop)
+        refreshUI(FRAMES - 1); draw(FRAMES - 1);
+        playing = false;
+        if (playBtn) playBtn.textContent = '播放';
+        if (rangeEl) rangeEl.value = String(FRAMES - 1);
+        requestAnimationFrame(tick);
+        return;
+      }
       const fi = Math.floor(f);
       draw(fi); refreshUI(fi);
     }
@@ -109,8 +123,7 @@
     rangeEl.addEventListener('input', () => { setPlaying(false); seekTo(Number(rangeEl.value)); });
   }
   if (playBtn) playBtn.addEventListener('click', () => {
-    if (!playing) { baseFrame = curFrame; baseTime = performance.now(); }
-    setPlaying(!playing);
+    if (playing) setPlaying(false); else startPlaying();
   });
   if (subChk) subChk.addEventListener('change', () => { draw(curFrame); });
   if (fsBtn) fsBtn.addEventListener('click', () => {
@@ -118,7 +131,10 @@
     if (document.fullscreenElement) document.exitFullscreen(); else if (el && el.requestFullscreen) el.requestFullscreen();
   });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Space') { e.preventDefault(); if (playing) setPlaying(false); else { baseFrame = curFrame; baseTime = performance.now(); setPlaying(true); } }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (playing) setPlaying(false); else startPlaying();
+    }
     else if (e.code === 'ArrowRight') { e.preventDefault(); setPlaying(false); seekTo(Math.min(FRAMES - 1, curFrame + 1)); }
     else if (e.code === 'ArrowLeft') { e.preventDefault(); setPlaying(false); seekTo(Math.max(0, curFrame - 1)); }
     else if (e.code === 'Home') { e.preventDefault(); setPlaying(false); seekTo(0); }
