@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
-"""check_audio.py (M10): verify audio assets, pacing, and human audio review status.
+"""check_audio.py (M11): audio assets, pacing, and the two-dimension human audio review state.
 
-Static/objective checks (never proof of pronunciation):
-  - 13 raw MP3 (44.1 kHz mono), 13 selected MP3 == raw, hashes match docs/09-m4-audio-log.md
-  - 13 per-line 48 kHz mono WAV, durations match timeline & audio log
-  - master WAV 48 kHz mono, duration == timeline.video_sec
-  - data/pacing.json valid
-  - data/audio-review-manifest.json valid and hashes match current line WAVs
+Two dimensions are reported separately:
+  LINE_AUDIO_REVIEW          per-line overall audio quality (13 lines: complete / truncated / noise / artifact ...)
+  TERM_PRONUNCIATION_REVIEW  per-term pronunciation at every spoken occurrence (14 terms / 17 positions)
+  OVERALL_AUDIO_REVIEW       ALL_PASS | PENDING | REVIEW_REQUIRED
 
-Human review status (data/pronunciation.json + reports/audio-review-results.json):
-  allowed pairs per spoken term:
-    (pending_audio_test, human_review_required)     -> pending
-    (verified_in_audio, human_reviewed_pass)        -> must have valid complete review evidence
-    (failed_audio_review, human_reviewed_issue)     -> must have valid evidence with an issue
-  display-only terms: (not_spoken, not_applicable_display_only) and must not be in review results
-
-Exit codes:
-  0 = assets PASS and no failed terms (pending review is reported as WARNING / REVIEW PENDING)
-  1 = FAIL (asset problem, invalid status, verified without valid evidence, or review issue found -> REVIEW REQUIRED)
+Rules:
+  - a real `issue` in the human results is REPORTED IMMEDIATELY as REVIEW_REQUIRED, even if
+    tools/apply_audio_review.py has not yet been run (with an explicit note);
+  - pending review (no results or incomplete) -> PENDING (WARNING, exit 0);
+  - verified_in_audio requires a complete, valid results document + audio_review evidence matching
+    current WAV hashes; failed_audio_review requires equally strict evidence of an issue;
+  - display-only terms must stay not_spoken / not_applicable_display_only and must not appear in results.
 """
 from __future__ import annotations
 
@@ -47,11 +42,7 @@ GUIDE = ROOT / "docs" / "12-audio-listening-guide.md"
 MANIFEST = ROOT / "data" / "audio-review-manifest.json"
 RESULTS = ROOT / "reports" / "audio-review-results.json"
 
-ALLOWED_PAIRS = {
-    ("pending_audio_test", "human_review_required"),
-    ("verified_in_audio", "human_reviewed_pass"),
-    ("failed_audio_review", "human_reviewed_issue"),
-}
+ALLOWED_PAIRS = lib.ALLOWED_STATUS
 DISPLAY_PAIR = ("not_spoken", "not_applicable_display_only")
 
 
@@ -69,35 +60,55 @@ def probe(path: Path) -> dict:
 
 
 def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict[str, str]) -> dict:
-    """Audit pronunciation review status against manifest and results. Pure function (unit-testable)."""
+    """Audit pronunciation review status + human results. Pure function (unit-testable)."""
     errors: list[str] = []
     warnings: list[str] = []
-    info = {"verified": [], "pending": [], "issue": [], "display_only": [], "results_valid": None}
+    notes: list[str] = []
+    info = {"verified": [], "pending": [], "issue": [], "display_only": []}
 
     # manifest freshness
     for l in manifest.get("lines", []):
-        cur = current_hashes.get(l["line_id"])
-        if cur != l["sha256"]:
+        if current_hashes.get(l["line_id"]) != l["sha256"]:
             errors.append(f"manifest sha256 for {l['line_id']} does not match current audio file (stale manifest)")
-
     man_terms = {t["term_id"]: t for t in manifest.get("terms", [])}
     man_display = {t["term_id"] for t in manifest.get("display_only_terms", [])}
 
-    results_ok = False
+    # ---- results validation (partial vs complete) ----
+    res_summary = None
+    results_partial_ok = False
     results_complete = False
     res_errors: list[str] = []
+    stale_audio = False
     if results is None:
         res_errors = ["no audio-review-results.json (human listening not done)"]
     else:
-        res_errors, summary = lib.validate_results(results, manifest, current_hashes=current_hashes, require_complete=True)
-        results_ok = not res_errors
-        results_complete = results_ok
-    info["results_valid"] = results_ok
-    if results is not None and not results_ok:
-        warnings.append("audio-review-results.json present but incomplete/invalid: " + "; ".join(res_errors[:3]))
+        res_errors, res_summary = lib.validate_results(results, manifest, current_hashes=current_hashes, require_complete=False)
+        stale_audio = any("sha256" in e for e in res_errors)
+        results_partial_ok = not res_errors
+        if results_partial_ok:
+            comp_errors, _ = lib.validate_results(results, manifest, current_hashes=current_hashes, require_complete=True)
+            results_complete = not comp_errors
+        if not results_partial_ok:
+            warnings.append("audio-review-results.json present but invalid/incomplete: " + "; ".join(res_errors[:3]))
 
+    # ---- dimension 1: line audio quality ----
+    line_states = lib.line_review_state(results, manifest) if isinstance(results, dict) else {l["line_id"]: {"verdict": "pending", "has_issue": False, "sha_matches": None} for l in manifest["lines"]}
+    line_counts = {"pass": 0, "issue": 0, "uncertain": 0, "pending": 0}
+    for lid, st in line_states.items():
+        v = st.get("verdict", "pending")
+        line_counts[v] = line_counts.get(v, 0) + 1
+    line_issue = line_counts.get("issue", 0) > 0
+    line_pending = line_counts.get("pending", 0) > 0 or len(line_states) < len(manifest["lines"])
+    line_uncertain = line_counts.get("uncertain", 0) > 0
+    if line_issue:
+        line_state = "REVIEW_REQUIRED"
+    elif line_pending or line_uncertain:
+        line_state = "PENDING"
+    else:
+        line_state = "ALL_PASS"
+
+    # ---- dimension 2: term pronunciation (pronunciation.json + results) ----
     states = lib.term_review_state(results, manifest) if isinstance(results, dict) else {}
-
     for t in pron:
         tid = t.get("term_id")
         pair = (t.get("tts_verification_status"), t.get("audio_review_status"))
@@ -124,8 +135,8 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
                 warnings.append(f"{tid}: review results show pass but pronunciation.json is still pending (run tools/apply_audio_review.py --apply)")
             continue
         if pair == ("verified_in_audio", "human_reviewed_pass"):
-            if not results_ok:
-                errors.append(f"{tid}: verified_in_audio but review results missing/invalid")
+            if not results_complete:
+                errors.append(f"{tid}: verified_in_audio but review results missing/incomplete/invalid")
                 continue
             if st.get("state") != "pass":
                 errors.append(f"{tid}: verified_in_audio but review results state is {st.get('state')!r}")
@@ -134,22 +145,40 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
             if not isinstance(ev, dict) or ev.get("result") != "pass" or lib.parse_iso(ev.get("reviewed_at")) is None:
                 errors.append(f"{tid}: verified_in_audio missing valid audio_review evidence block")
                 continue
-            ev_occ = {(o.get("line_id"), o.get("sha256"), o.get("verdict")) for o in ev.get("occurrences", []) if isinstance(o, dict)}
-            want_occ = {(o["line_id"], current_hashes.get(o["line_id"]), "pass") for o in man_terms[tid]["occurrences"]}
-            if ev_occ != want_occ:
+            want = {(o["line_id"], o["phrase"], current_hashes.get(o["line_id"]), "pass") for o in man_terms[tid]["occurrences"]}
+            got = {(o.get("line_id"), o.get("phrase"), o.get("sha256"), o.get("verdict")) for o in ev.get("occurrences", []) if isinstance(o, dict)}
+            if got != want:
                 errors.append(f"{tid}: audio_review occurrences do not match manifest/current audio hashes")
                 continue
             info["verified"].append(tid)
+            continue
         if pair == ("failed_audio_review", "human_reviewed_issue"):
-            if not results_ok:
-                errors.append(f"{tid}: failed_audio_review but no valid review record")
+            if not results_complete:
+                errors.append(f"{tid}: failed_audio_review but no complete/valid review record")
                 continue
             if st.get("state") != "issue":
                 errors.append(f"{tid}: failed_audio_review but results show state {st.get('state')!r}")
                 continue
             ev = t.get("audio_review")
-            if not isinstance(ev, dict) or ev.get("result") != "issue":
-                errors.append(f"{tid}: failed_audio_review missing audio_review evidence block")
+            if not isinstance(ev, dict) or ev.get("result") != "issue" or lib.parse_iso(ev.get("reviewed_at")) is None:
+                errors.append(f"{tid}: failed_audio_review missing valid audio_review evidence block")
+                continue
+            # strict: evidence must cover all manifest occurrences with phrase + current hash + verdict from results
+            res_map = {(o["line_id"], o["phrase"]): (o["verdict"], current_hashes.get(o["line_id"])) for o in st.get("occurrences", [])}
+            ev_occ = [(o.get("line_id"), o.get("phrase"), o.get("sha256"), o.get("verdict")) for o in ev.get("occurrences", []) if isinstance(o, dict)]
+            if len(ev_occ) != len(man_terms[tid]["occurrences"]):
+                errors.append(f"{tid}: failed_audio_review evidence occurrences incomplete")
+                continue
+            ok = True
+            for o in man_terms[tid]["occurrences"]:
+                key = (o["line_id"], o["phrase"])
+                if key not in res_map:
+                    ok = False; break
+                verdict, h = res_map[key]
+                if not any(e[:2] == key and e[2] == h and e[3] == verdict for e in ev_occ):
+                    ok = False; break
+            if not ok or len({(e[0], e[1]) for e in ev_occ}) != len(ev_occ):
+                errors.append(f"{tid}: failed_audio_review evidence does not match results/current hashes")
                 continue
             info["issue"].append(tid)
 
@@ -159,15 +188,39 @@ def audit_review(pron: list[dict], manifest: dict, results, current_hashes: dict
 
     n_spoken = len([t for t in pron if t.get("spoken_in_audio")])
     if info["issue"]:
-        state = "REVIEW REQUIRED"
+        term_state = "REVIEW_REQUIRED"
     elif n_spoken and len(info["verified"]) == n_spoken:
-        state = "ALL VERIFIED"
+        term_state = "ALL_PASS"
     else:
-        state = "PENDING"
-    info["state"] = state
-    info["errors"] = errors
-    info["warnings"] = warnings
-    info["counts"] = {"spoken": n_spoken, "verified": len(info["verified"]), "issue": len(info["issue"]), "pending": len(info["pending"]), "display_only": len(info["display_only"])}
+        term_state = "PENDING"
+
+    # ---- unapplied issues in results ----
+    results_has_issue = bool(isinstance(results, dict) and res_summary and res_summary.get("has_issue"))
+    if stale_audio:
+        overall = "REVIEW_REQUIRED"
+        notes.append("STALE_AUDIO: review results were recorded against different audio hashes than the current WAV files")
+    elif results_has_issue or line_state == "REVIEW_REQUIRED" or term_state == "REVIEW_REQUIRED":
+        overall = "REVIEW_REQUIRED"
+        if results_has_issue and not info["issue"]:
+            notes.append("Human issue exists in review results; apply_audio_review.py has not yet synchronized pronunciation metadata.")
+    elif line_state == "ALL_PASS" and term_state == "ALL_PASS":
+        overall = "ALL_PASS"
+    else:
+        overall = "PENDING"
+
+    if overall == "ALL_PASS" and not results_complete:
+        overall = "PENDING"
+    info.update({
+        "state": overall,
+        "line_state": line_state, "line_counts": line_counts,
+        "term_state": term_state,
+        "line_has_issue": line_issue, "results_has_issue": results_has_issue,
+        "results_valid": results_partial_ok, "results_complete": results_complete,
+        "res_errors": res_errors, "stale_audio": stale_audio,
+        "counts": {"spoken": n_spoken, "verified": len(info["verified"]), "issue": len(info["issue"]),
+                   "pending": len(info["pending"]), "display_only": len(info["display_only"])},
+        "warnings": warnings, "notes": notes, "errors": errors,
+    })
     return info
 
 
@@ -179,15 +232,13 @@ def main() -> int:
     ap.add_argument("--lines-dir", default=str(LINES))
     ap.add_argument("--root", default=str(ROOT))
     args = ap.parse_args()
-    root = Path(args.root)
-    lines_dir = Path(args.lines_dir)
-    results_path = Path(args.results)
+    root = Path(args.root); lines_dir = Path(args.lines_dir); results_path = Path(args.results)
 
     errors: list[str] = []
     warnings: list[str] = []
     manifest_path = Path(args.manifest)
     pron = lib.load_json(Path(args.pron))
-    tl = lib.load_json(SCRIPT.parent / "timeline.json") if (SCRIPT.parent / "timeline.json").exists() else lib.load_json(root / "data" / "timeline.json")
+    tl = lib.load_json(SCRIPT.parent / "timeline.json")
     pacing = lib.load_json(PACING)
     script = lib.load_json(SCRIPT)
     lines = [f"L{i:02d}" for i in range(1, 14)]
@@ -258,7 +309,6 @@ def main() -> int:
     if any(v < 0.15 or v > 1.5 for v in gaps.values()):
         errors.append("pacing gap outside 0.15-1.5 s")
 
-    # manifest + review audit
     rev = None
     if not manifest_path.exists():
         errors.append(f"missing audio-review manifest {manifest_path} (run tools/build_review_manifest.py)")
@@ -270,9 +320,8 @@ def main() -> int:
         errors.extend(rev["errors"])
         warnings.extend(rev["warnings"])
 
-    # exit determination
-    blocking = list(errors) + (["AUDIO REVIEW: REVIEW REQUIRED (" + ", ".join(rev["issue"]) + ")"] if rev and rev["issue"] else [])
-    ok = not blocking
+    blocking = list(errors) + (rev["notes"] if rev and rev["state"] == "REVIEW_REQUIRED" else [])
+    ok = not blocking and not (rev and rev["state"] == "REVIEW_REQUIRED")
     print("PASS" if ok else "FAIL")
     print(f"lines={len(lines)}")
     print(f"raw_mp3={stats['raw_mp3']} selected_mp3={stats['selected_mp3']} line_wav={stats['line_wav']} hash_in_log={stats['hash_in_log']}")
@@ -282,13 +331,18 @@ def main() -> int:
     if rev:
         c = rev["counts"]
         print(f"pronunciation spoken={c['spoken']} verified={c['verified']} issue={c['issue']} pending={c['pending']} display_only={c['display_only']}")
-        print(f"AUDIO_REVIEW={rev['state']} results_valid={rev['results_valid']}")
+        print(f"LINE_AUDIO_REVIEW={rev['line_state']} counts={rev['line_counts']}")
+        print(f"TERM_PRONUNCIATION_REVIEW={rev['term_state']}")
+        print(f"OVERALL_AUDIO_REVIEW={rev['state']} results_valid={rev['results_valid']} results_complete={rev['results_complete']} stale_audio={rev['stale_audio']}")
+        print(f"AUDIO_REVIEW={rev['state']}")
         for w in rev["warnings"]:
             print("WARNING", w)
+        for n in rev["notes"]:
+            print("NOTE", n)
         if rev["state"] == "PENDING":
             print("WARNING audio human review is still PENDING (objective file checks only; pronunciation NOT verified by a human)")
-        elif rev["state"] == "REVIEW REQUIRED":
-            print("REVIEW REQUIRED: human listening found pronunciation issue(s): " + ", ".join(rev["issue"]))
+        elif rev["state"] == "REVIEW_REQUIRED":
+            print("REVIEW REQUIRED: human listening found audio issue(s) or stale evidence")
     for e in blocking:
         print("ERROR", e)
     return 0 if ok else 1
