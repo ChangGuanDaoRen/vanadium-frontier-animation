@@ -2,24 +2,28 @@
 
 大学化学课堂 d 区元素科普短片：以 2025 年 **NPBI@HEP 超薄多孔膜** 为锚点，讲清全钒液流电池隔膜“抑制钒离子交叉 vs 保持质子传导”的权衡。1920×1080 / 30 fps，片长 86.533 s（2596 帧），单人旁白（Fish Audio 网页版 · 熊大音色 · S3 Pro 模型），无背景音乐，画面全部由 Canvas 2D 代码逐帧生成。
 
-- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 `v1.0.0`
-- 最终状态：**COMPLETE WITH WARNINGS**（见 `docs/12-m9-release-report.md` 末尾与 `docs/11-production-qa-report.md`）
+- 当前版本：脚本 `v004` · 节奏配置 `pacing p1`（决策 D8）· 发布包 **`v1.0.1`**（版本唯一来源：`data/release.json`）
+- 最终状态：**COMPLETE WITH WARNINGS — AUDIO HUMAN REVIEW PENDING**（见 `docs/17-m10-release-and-acceptance-report.md`；M9 报告 `docs/12-m9-release-report.md` 保留历史原貌）
 
 ## 交付物
 
 | 交付物 | 位置 | 说明 |
 |---|---|---|
 | 正式成片 MP4 | `dist/vanadium-frontier-animation.mp4` | 1920×1080 / 30 fps / H.264 yuv420p (tv, bt709) / AAC 48 kHz mono / `+faststart`；含完整旁白 |
-| 发布 ZIP | `dist/release/vanadium-frontier-animation-v1.0.0.zip` | 课堂携带用：MP4 + SRT + WAV + index.html + README.txt + SHA256SUMS.txt |
+| 发布 ZIP（当前） | `dist/release/vanadium-frontier-animation-v1.0.1.zip` | 课堂携带用：MP4 + SRT + WAV + index.html + REFERENCES.txt + CLASSROOM-HANDOUT.pdf + QUALITY-NOTES.txt + README.txt + SHA256SUMS.txt；v1.0.0 ZIP 保留在 `dist/release/` 作历史/回退 |
 | 旁白母版 WAV | `dist/audio/vanadium_voiceover_48k_mono.wav` | 48 kHz / 单声道 / PCM s16le / 86.5333 s |
 | 逐句 WAV | `dist/audio/lines/L01_48k.wav` … `L13_48k.wav` | 13 条 48 kHz 单声道（TTS 原始 MP3 在 `temp/m4/raw/`） |
 | 独立字幕 SRT | `dist/vanadium-frontier-animation.srt` | 13 条，对应每句旁白真实起止时间（不烧录） |
 | 动画母版 HTML | `index.html` | 单文件、离线、Canvas 2D、零外部资源、**不含音频** |
 | 时间轴 / 分镜 / 节奏 | `data/timeline.json`、`data/storyboard.json`、`data/pacing.json` | 实际音频时长 + D8 句间停顿 + 镜头边界 |
 | 课堂播放指南 | `docs/13-classroom-playback-guide.md` | 正式播放方式、环境、排障 |
+| 课堂现场排练清单 | `docs/16-classroom-rehearsal-checklist.md` | 上课前在真实教室逐项核对（投影/音响/声画抽查/现场记录） |
+| 科学引用与证据来源 | `docs/14-reference-and-evidence-sheet.md`、`tools/release_REFERENCES.txt` | 3 篇已核验文献（含 DOI）、逐句出处、派生值、科学边界 |
+| 一页式课堂讲义 | `docs/15-classroom-one-page-handout.md`、`dist/handout/classroom-handout.html`、`dist/handout/classroom-handout.pdf` | A4 单页，可直接打印 |
+| 人工听检工作台 | `tools/audio-review.html`、`tools/audio_review_server.py`、`tools/apply_audio_review.py`、`data/audio-review-manifest.json` | 本地试听、逐句/逐术语判定、保存结果并应用到 `data/pronunciation.json` |
 | 听检指南 | `docs/12-audio-listening-guide.md` | 14 个口播术语逐句人工听检清单 |
-| 发布报告 | `docs/12-m9-release-report.md` | M9 全部读数、哈希、检查输出 |
-| M8 QA 报告（历史） | `docs/11-production-qa-report.md` | M4–M8 的完整记录 |
+| 发布报告（当前） | `docs/17-m10-release-and-acceptance-report.md` | M10 全部读数、哈希、检查输出 |
+| M9 / M8 报告（历史） | `docs/12-m9-release-report.md`、`docs/11-production-qa-report.md` | 历史记录，保留原貌 |
 
 > 大文件（MP4 / WAV / MP3 / ZIP / PNG 帧）不进 Git：`dist/`、`temp/`、`frames/` 均在 `.gitignore` 中。HTML、源码、JSON、文档、脚本进 Git。
 
@@ -43,12 +47,34 @@ python tools/build_audio.py
 # 3) 重新渲染 MP4（preflight 契约检查 → PNG 逐帧 → libx264 yuv420p → AAC 48 kHz mono → faststart → ffprobe 复检）
 node tools/render-film.mjs
 
-# 4) 打发布 ZIP（含解压与 CRC/哈希复验）
+# 4) 科学引用文件（docs/14 + 发布包 REFERENCES.txt）与一页讲义（HTML → PDF）
+python tools/build_references.py
+python tools/build_handout.py
+node tools/print_handout.mjs
+
+# 5) 人工听检清单 manifest（仅当脚本/音频变化时重建）
+python tools/build_review_manifest.py
+
+# 6) 打发布 ZIP（读取 data/release.json 的版本号；含解压与 CRC/哈希复验）
 python tools/package_release.py
 
-# 5) 全量验证（6 个 Python 检查器 + 零资源 live 检查 + 全片布局碰撞检查 + 静态资源审计）
+# 7) 全量验证（6 个 Python 检查器 + 单元测试 + 零资源 live 检查 + 全片布局碰撞检查 + 静态资源审计）
 python tools/validate_all.py
 ```
+
+### 人工音频听检（M10 新增）
+
+```bash
+python tools/audio_review_server.py          # 只绑定 127.0.0.1:8765（Ctrl+C 停止）
+# 浏览器打开 http://127.0.0.1:8765/ ，逐句听完 → 勾选“我已实际听过本句” → 给出判定 → 保存
+python tools/apply_audio_review.py            # 默认 dry-run，只打印将要做出的状态变更
+python tools/apply_audio_review.py --apply    # 全部条件满足时写入 data/pronunciation.json
+python -m unittest discover -s tests -v       # 听检状态机单元测试（不触碰真实数据）
+```
+
+听检工作台只在 127.0.0.1 运行，只提供 `tools/audio-review.html`、`/api/state` 与 13 个白名单 WAV；保存结果固定写入
+`reports/audio-review-results.json`（不接受任意路径）。只有全部实际口播位置都判 `pass` 且音频哈希与当前文件一致时，
+`apply_audio_review.py --apply` 才把对应术语改为 `verified_in_audio` / `human_reviewed_pass`；`issue` → `failed_audio_review` / `human_reviewed_issue`；`uncertain`/未完成保持 pending。
 
 单独运行：
 
@@ -74,7 +100,7 @@ node tools/asset-live-check.mjs index.html
 ## 已知限制（请知悉）
 
 1. 原始旁白语速偏快：13 条语音平均 4.50 字/秒，L08–L13 六句 4.72–5.05 字/秒，超过 4.5 字/秒课堂硬上限；M9 只通过加长句间停顿（0.8–1.4 s，共 13.2 s）把含停顿的整体呈现节奏调到 ≈3.80 字/秒，未改变发音速度。
-2. 14 个口播术语的发音**尚未人工听检**（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`；请按 `docs/12-audio-listening-guide.md` 人工听一遍。
+2. 14 个口播术语的发音**尚未人工听检**（生成环境无音频感知能力、未装 ASR），`data/pronunciation.json` 中仍为 `pending_audio_test` / `human_review_required`（`AUDIO HUMAN REVIEW PENDING`）；请用 `tools/audio-review.html` 本地工作台（`python tools/audio_review_server.py`）逐句听完并保存，再执行 `python tools/apply_audio_review.py --apply`。
 3. 3 个仅屏幕显示的术语（`cm²/h`、`CE`、`2.28×10⁻⁷`）不口播，已标 `not_spoken`。
 
 ## 许可与用途
